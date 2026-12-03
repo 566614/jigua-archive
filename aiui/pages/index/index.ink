@@ -174,10 +174,12 @@ export default {
     });
   },
 
-  /* 真机手势门控：单击延迟 500ms 确认，避免与滑动补发的按键冲突 */
+  /* 真机手势门控：单击要延迟确认，避免与系统补发的 Enter 撞车。
+     已核实时序：RG-glasses2（Android 14）约 470ms、《言值》机型（Android 12）约 550-600ms。
+     取 650ms 才能同时盖住两台机型；取 500 会在 Android 12 上双触发、跳掉一位候选。 */
   onTap() {
     const now = Date.now();
-    if (now - this.data.lastTap < 500) return;
+    if (now - this.data.lastTap < 650) return;
     this.data.lastTap = now;
 
     const self = this;
@@ -211,7 +213,7 @@ export default {
       <text class="mark">档案眼 / ARCHIVE</text>
       <text class="code">{{state.code}}</text>
     </view>
-    <view class="scanline" ink:if="{{state.phase !== 'standby'}}"></view>
+    <view class="rule"></view>
     <view class="lines">
       <text class="line l1">{{state.lines[0]}}</text>
       <text class="line l2">{{state.lines[1]}}</text>
@@ -226,62 +228,105 @@ export default {
 </page>
 
 <style>
+/* 严格按 Rokid AIUI Monochrome-Green 规范：
+   参考画布 480x352px，安全区内缩 水平16 / 垂直12，主绿 #40FF5E。
+   只用规范里列明的属性，不写 letter-spacing / text-shadow / rpx。 */
+
 .screen {
   width: 100%;
   height: 100%;
   background: #000000;
-  color: #7CFFB2;
-  font-family: monospace;
+  color: rgba(64, 255, 94, 0.72);
+  font-family: sans-serif;
   display: flex;
   flex-direction: column;
-  padding: 20rpx 24rpx;
+  padding: 12px 16px;
   box-sizing: border-box;
 }
+
+/* 顶部元信息：caption 级，11px，48% 亮度 */
 .top {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  flex-shrink: 0;
 }
 .mark {
-  font-size: 19rpx;
-  letter-spacing: 2rpx;
-  opacity: 0.7;
+  font-size: 11px;
+  line-height: 1.2;
+  color: rgba(64, 255, 94, 0.48);
 }
 .code {
-  font-size: 17rpx;
-  opacity: 0.55;
+  font-size: 11px;
+  line-height: 1.2;
+  color: rgba(64, 255, 94, 0.48);
 }
-.scanline {
-  height: 1rpx;
-  margin: 14rpx 0 10rpx 0;
-  background: linear-gradient(90deg, rgba(124,255,178,0) 0%, #7CFFB2 50%, rgba(124,255,178,0) 100%);
-  opacity: 0.45;
+
+/* 结构线：1px，24% 亮度 */
+.rule {
+  height: 1px;
+  background: rgba(64, 255, 94, 0.24);
+  margin: 8px 0 12px 0;
+  flex-shrink: 0;
 }
+
 .lines {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
+  gap: 12px;
 }
+
 .line {
   display: block;
-  font-size: 25rpx;
-  line-height: 54rpx;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.l1 { opacity: 1; }
-.l2 { opacity: 0.88; }
-.l3 { opacity: 0.92; }
-.l4 { opacity: 1; color: #A8FFD0; }
+
+/* 字号取 16 / 14 / 12 / 11 四档，对应规范 heading / body / body-sm / caption。
+   13px 是规范里的 data 级（给数值用），不适合承载句子。 */
+.l1 {
+  font-size: 16px;
+  line-height: 1.25;
+  color: rgba(64, 255, 94, 0.72);
+}
+.l2 {
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(64, 255, 94, 0.48);
+}
+.l3 {
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(64, 255, 94, 0.72);
+}
+/* 行动行用最高亮度，全页唯一允许 100% 的位置 */
+.l4 {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #40FF5E;
+}
+
+/* 底部操作区：整条可点，高度撑到 24px 便于真机触控 */
 .footer {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  font-size: 17rpx;
-  opacity: 0.72;
-  padding-top: 8rpx;
+  align-items: flex-end;
+  min-height: 24px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(64, 255, 94, 0.24);
+  flex-shrink: 0;
 }
-.time { opacity: 0.8; }
+.dot {
+  font-size: 11px;
+  line-height: 1.2;
+  color: rgba(64, 255, 94, 0.48);
+}
+.time {
+  font-size: 11px;
+  line-height: 1.2;
+  color: rgba(64, 255, 94, 0.48);
+}
 </style>
