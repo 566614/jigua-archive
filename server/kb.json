@@ -1,0 +1,1437 @@
+{
+ "meta": {
+  "version": "1.0.0",
+  "built": "2026-12-03",
+  "people": 28,
+  "chunks": 84,
+  "chars": 4597,
+  "fields": [
+   "cares",
+   "identity",
+   "relation"
+  ],
+  "cities": [
+   "上海",
+   "北京",
+   "广州",
+   "成都",
+   "杭州",
+   "武汉",
+   "深圳",
+   "长沙"
+  ]
+ },
+ "people": [
+  {
+   "id": "p001",
+   "name": "林A",
+   "alias": [
+    "小静"
+   ],
+   "circle": "zhijiao",
+   "categories": [
+    "亲密朋友"
+   ],
+   "tags": [
+    "闺蜜",
+    "情绪支持",
+    "长沙"
+   ],
+   "city": "长沙",
+   "company": "某高校",
+   "position": "测绘工程（在读）",
+   "skill": "测绘/地理信息",
+   "resource": [],
+   "resources": [],
+   "howMet": "高中同学",
+   "cares": "小细节的情感价值",
+   "note": "",
+   "lastContact": "2026-08-14",
+   "freqDays": 30,
+   "warmth": 97,
+   "source": "real-anonymized",
+   "openThread": null
+  },
+  {
+   "id": "p002",
+   "name": "林B",
+   "alias": [],
+   "circle": "zhijiao",
+   "categories": [
+    "亲密朋友",
+    "同学校友"
+   ],
+   "tags": [
+    "亲密朋友",
+    "同学",
+    "武汉",
+    "二次元"
+   ],
+   "city": "武汉",
+   "company": "某高校",
+   "position": "集成电路（在读）",
+   "skill": "集成电路",
+   "resource": [],
+   "resources": [],
+   "howMet": "初中的时候认识",
+   "cares": "天官赐福之类的",
+   "note": "我之前过生日的时候，送我 价格不低的玩偶，还给我写过很多信",
+   "lastContact": "2026-08-13",
+   "freqDays": 30,
+   "warmth": 97,
+   "source": "real-anonymized",
+   "openThread": null
+  },
+  {
+   "id": "p003",
+   "name": "林C",
+   "alias": [],
+   "circle": "zhijiao",
+   "categories": [
+    "亲密朋友",
+    "同学校友"
+   ],
+   "tags": [
+    "亲密朋友",
+    "同学",
+    "北京",
+    "追星"
+   ],
+   "city": "北京",
+   "company": "某高校",
+   "position": "卓越班（在读）",
+   "skill": "理工科在读",
+   "resource": [],
+   "resources": [],
+   "howMet": "高中同学",
+   "cares": "",
+   "note": "追星（某位青年演员）",
+   "lastContact": "2026-08-13",
+   "freqDays": 30,
+   "warmth": 97,
+   "source": "real-anonymized",
+   "openThread": null
+  },
+  {
+   "id": "p004",
+   "name": "林D",
+   "alias": [],
+   "circle": "core",
+   "categories": [
+    "同学校友"
+   ],
+   "tags": [
+    "同学",
+    "二次元",
+    "游戏"
+   ],
+   "city": "",
+   "company": "",
+   "position": "在读学生",
+   "skill": "在读学生",
+   "resource": [],
+   "resources": [],
+   "howMet": "",
+   "cares": "喜欢玩《原神》、《崩铁》",
+   "note": "极度看重情感，情感大于理性，内向。对我很好，生日的时候我没给她送礼物时，她还给我送了 我喜欢的角色周边。",
+   "lastContact": "2026-08-13",
+   "freqDays": 30,
+   "warmth": 83,
+   "source": "real-anonymized",
+   "openThread": null
+  },
+  {
+   "id": "p005",
+   "name": "林E",
+   "alias": [],
+   "circle": "acquaint",
+   "categories": [
+    "合作伙伴",
+    "同行或创业者"
+   ],
+   "tags": [
+    "一人公司",
+    "合作伙伴",
+    "创业"
+   ],
+   "city": "",
+   "company": "某一人公司/自由职业",
+   "position": "创始人",
+   "skill": "创业/招聘面试",
+   "resource": [
+    "面试经验",
+    "一人公司经营咨询"
+   ],
+   "resources": [
+    "面试经验",
+    "一人公司经营咨询"
+   ],
+   "howMet": "互联网",
+   "cares": "",
+   "note": "",
+   "lastContact": "2026-08-13",
+   "freqDays": 30,
+   "warmth": 67,
+   "source": "real-anonymized",
+   "openThread": null
+  },
+  {
+   "id": "p006",
+   "name": "林F",
+   "alias": [],
+   "circle": "known",
+   "categories": [
+    "导师前辈"
+   ],
+   "tags": [
+    "导师前辈",
+    "上海",
+    "运营",
+    "理财"
+   ],
+   "city": "上海",
+   "company": "某高校",
+   "position": "生物专业（在读）",
+   "skill": "内容运营/理财顾问",
+   "resource": [
+    "公众号运营",
+    "私域运营",
+    "高考志愿咨询",
+    "理财建议"
+   ],
+   "resources": [
+    "公众号运营",
+    "私域运营",
+    "高考志愿咨询",
+    "理财建议"
+   ],
+   "howMet": "之前在小红书上刷到他的志愿课",
+   "cares": "赚钱变现，理想情怀，人非常好",
+   "note": "之前给我送了一个 价格不低的某志愿填报会员，我靠这个会员一分都不浪费上了现在的学校。还教我们公众号运营知识，卖的非常便宜，而且都是干货",
+   "lastContact": "",
+   "freqDays": 30,
+   "warmth": 33,
+   "source": "real-anonymized",
+   "openThread": null
+  },
+  {
+   "id": "p007",
+   "name": "阿奶",
+   "alias": [],
+   "circle": "zhijiao",
+   "categories": [
+    "家人亲戚"
+   ],
+   "tags": [
+    "家人",
+    "长沙",
+    "情感支持"
+   ],
+   "city": "长沙",
+   "company": "某社区",
+   "position": "退休",
+   "skill": "家庭支持",
+   "resource": [],
+   "resources": [],
+   "howMet": "家人",
+   "cares": "每周日的视频通话，问我吃没吃饭",
+   "note": "每周日晚上视频，她只问我吃没吃饭",
+   "lastContact": "2026-11-30",
+   "freqDays": 14,
+   "warmth": 97,
+   "source": "synthetic",
+   "openThread": null
+  },
+  {
+   "id": "p008",
+   "name": "爸爸",
+   "alias": [],
+   "circle": "zhijiao",
+   "categories": [
+    "家人亲戚"
+   ],
+   "tags": [
+    "家人",
+    "长沙"
+   ],
+   "city": "长沙",
+   "company": "某单位",
+   "position": "职工",
+   "skill": "职工",
+   "resource": [],
+   "resources": [],
+   "howMet": "家人",
+   "cares": "话少，但会认真看我发的东西",
+   "note": "话少，但我发的东西他都会看",
+   "lastContact": "2026-11-27",
+   "freqDays": 30,
+   "warmth": 97,
+   "source": "synthetic",
+   "openThread": null
+  },
+  {
+   "id": "p009",
+   "name": "邱野",
+   "alias": [],
+   "circle": "core",
+   "categories": [
+    "高中旧友"
+   ],
+   "tags": [
+    "高中同学",
+    "北京",
+    "运营"
+   ],
+   "city": "北京",
+   "company": "某企业",
+   "position": "运营",
+   "skill": "用户运营",
+   "resource": [
+    "行业信息"
+   ],
+   "resources": [
+    "行业信息"
+   ],
+   "howMet": "高中同桌",
+   "cares": "上次说回来聚一次，后来没约成",
+   "note": "高中同桌，现在在北方工作",
+   "lastContact": "2026-06-05",
+   "freqDays": 90,
+   "warmth": 33,
+   "source": "synthetic",
+   "openThread": {
+    "what": "上次说回来聚一次，后来没约成",
+    "next": "下次有空再约",
+    "owes": "none",
+    "since": "2026-06-05"
+   }
+  },
+  {
+   "id": "p010",
+   "name": "温澜",
+   "alias": [],
+   "circle": "core",
+   "categories": [
+    "朋友"
+   ],
+   "tags": [
+    "朋友",
+    "成都",
+    "摄影",
+    "旅行"
+   ],
+   "city": "成都",
+   "company": "自由职业",
+   "position": "摄影",
+   "skill": "摄影/旅行",
+   "resource": [
+    "旅行攻略"
+   ],
+   "resources": [
+    "旅行攻略"
+   ],
+   "howMet": "一起旅行的朋友",
+   "cares": "上次聚会答应把照片发给她，还没挑好",
+   "note": "一起旅行的朋友，上次聚会拍了很多照片",
+   "lastContact": "2026-05-06",
+   "freqDays": 60,
+   "warmth": 5,
+   "source": "synthetic",
+   "openThread": {
+    "what": "上次聚会我答应把照片发给她，还没挑好",
+    "next": "挑好照片发过去",
+    "owes": "me",
+    "since": "2026-05-06"
+   }
+  },
+  {
+   "id": "p011",
+   "name": "简宁",
+   "alias": [],
+   "circle": "core",
+   "categories": [
+    "大学同班"
+   ],
+   "tags": [
+    "同学",
+    "深圳",
+    "前端",
+    "在读"
+   ],
+   "city": "深圳",
+   "company": "某高校",
+   "position": "在读",
+   "skill": "前端开发（在读）",
+   "resource": [
+    "学习资料"
+   ],
+   "resources": [
+    "学习资料"
+   ],
+   "howMet": "选修课认识，一起去过图书馆",
+   "cares": "一起报了读书打卡，已经坚持两周",
+   "note": "选修课认识的，一起去过图书馆",
+   "lastContact": "2026-11-21",
+   "freqDays": 30,
+   "warmth": 78,
+   "source": "synthetic",
+   "openThread": {
+    "what": "她说要一起报那个读书打卡",
+    "next": "已经一起打卡两周了",
+    "owes": "none",
+    "since": "2026-09-29",
+    "closedAt": "2026-10-22"
+   }
+  },
+  {
+   "id": "p012",
+   "name": "傅清和",
+   "alias": [],
+   "circle": "acquaint",
+   "categories": [
+    "合作伙伴"
+   ],
+   "tags": [
+    "合作伙伴",
+    "北京",
+    "金融",
+    "咨询"
+   ],
+   "city": "北京",
+   "company": "某咨询工作室",
+   "position": "合伙人",
+   "skill": "商业咨询/投融资",
+   "resource": [
+    "商业咨询",
+    "融资建议",
+    "方案评审"
+   ],
+   "resources": [
+    "商业咨询",
+    "融资建议",
+    "方案评审"
+   ],
+   "howMet": "一起做项目",
+   "cares": "他帮忙看完了合作方案，给了几条具体建议",
+   "note": "一起做项目的合作伙伴，帮我看过合作方案",
+   "lastContact": "2026-08-28",
+   "freqDays": 60,
+   "warmth": 44,
+   "source": "synthetic",
+   "openThread": {
+    "what": "他帮忙看完了合作方案，给了几条具体建议",
+    "next": "把修改版发过去，并说明采纳了哪些意见",
+    "owes": "me",
+    "since": "2026-08-28"
+   }
+  },
+  {
+   "id": "p013",
+   "name": "白鹭",
+   "alias": [],
+   "circle": "acquaint",
+   "categories": [
+    "同事"
+   ],
+   "tags": [
+    "前同事",
+    "深圳",
+    "招聘"
+   ],
+   "city": "深圳",
+   "company": "某企业",
+   "position": "HR",
+   "skill": "招聘/HR",
+   "resource": [
+    "岗位内推",
+    "面试反馈"
+   ],
+   "resources": [
+    "岗位内推",
+    "面试反馈"
+   ],
+   "howMet": "上一份工作同组",
+   "cares": "前同事推荐了一个岗位，我去面试了",
+   "note": "前同事，求职时推荐了一个岗位",
+   "lastContact": "2026-07-15",
+   "freqDays": 90,
+   "warmth": 37,
+   "source": "synthetic",
+   "openThread": {
+    "what": "前同事推荐了一个岗位，我去面试了",
+    "next": "告诉她面试结果",
+    "owes": "me",
+    "since": "2026-07-15"
+   }
+  },
+  {
+   "id": "p014",
+   "name": "何允之",
+   "alias": [],
+   "circle": "known",
+   "categories": [
+    "老师"
+   ],
+   "tags": [
+    "老师",
+    "上海",
+    "教育"
+   ],
+   "city": "上海",
+   "company": "某高校",
+   "position": "教师",
+   "skill": "高校教师/课程设计",
+   "resource": [
+    "作业建议",
+    "课程指导"
+   ],
+   "resources": [
+    "作业建议",
+    "课程指导"
+   ],
+   "howMet": "课程老师",
+   "cares": "他给了课程作业建议，让我试试另一种思路",
+   "note": "课程老师，给过课程作业建议",
+   "lastContact": "2026-10-09",
+   "freqDays": 45,
+   "warmth": 44,
+   "source": "synthetic",
+   "openThread": {
+    "what": "他给了课程作业建议，让我试试另一种思路",
+    "next": "反馈课程作业的进展",
+    "owes": "me",
+    "since": "2026-10-09"
+   }
+  },
+  {
+   "id": "p015",
+   "name": "柳成蹊",
+   "alias": [],
+   "circle": "core",
+   "categories": [
+    "家人亲戚"
+   ],
+   "tags": [
+    "表哥",
+    "武汉",
+    "家人"
+   ],
+   "city": "武汉",
+   "company": "某企业",
+   "position": "物流",
+   "skill": "物流/仓储",
+   "resource": [
+    "搬家帮忙"
+   ],
+   "resources": [
+    "搬家帮忙"
+   ],
+   "howMet": "表哥",
+   "cares": "上次搬家来帮了忙，一起搬到很晚",
+   "note": "住在邻市的表哥，上次搬家来帮了忙",
+   "lastContact": "2026-11-20",
+   "freqDays": 30,
+   "warmth": 78,
+   "source": "synthetic",
+   "openThread": {
+    "what": "他上次搬家来帮了忙，一起搬到很晚",
+    "next": "告诉他已经安顿好了",
+    "owes": "me",
+    "since": "2026-11-20"
+   }
+  },
+  {
+   "id": "p016",
+   "name": "谷雨",
+   "alias": [],
+   "circle": "core",
+   "categories": [
+    "项目搭子"
+   ],
+   "tags": [
+    "黑客松队友",
+    "深圳",
+    "前端",
+    "项目协作"
+   ],
+   "city": "深圳",
+   "company": "某工作室",
+   "position": "前端工程师",
+   "skill": "前端开发",
+   "resource": [
+    "前端技术答疑",
+    "代码评审"
+   ],
+   "resources": [
+    "前端技术答疑",
+    "代码评审"
+   ],
+   "howMet": "黑客松队友",
+   "cares": "他说会把项目代码整理好发我一份",
+   "note": "黑客松队友，负责前端",
+   "lastContact": "2026-11-06",
+   "freqDays": 14,
+   "warmth": 72,
+   "source": "synthetic",
+   "openThread": {
+    "what": "他说会把项目代码整理好发我一份",
+    "next": "问一下还整理吗，不整理也没关系",
+    "owes": "them",
+    "since": "2026-11-06"
+   }
+  },
+  {
+   "id": "p017",
+   "name": "程七",
+   "alias": [],
+   "circle": "core",
+   "categories": [
+    "项目搭子"
+   ],
+   "tags": [
+    "黑客松队友",
+    "深圳",
+    "后端",
+    "项目协作"
+   ],
+   "city": "深圳",
+   "company": "某工作室",
+   "position": "后端工程师",
+   "skill": "后端开发",
+   "resource": [
+    "后端技术答疑",
+    "组队参赛"
+   ],
+   "resources": [
+    "后端技术答疑",
+    "组队参赛"
+   ],
+   "howMet": "黑客松队友",
+   "cares": "说好了下次有比赛还一起组",
+   "note": "黑客松队友，说下次还一起",
+   "lastContact": "2026-11-06",
+   "freqDays": 21,
+   "warmth": 76,
+   "source": "synthetic",
+   "openThread": {
+    "what": "说好了下次有比赛还一起组",
+    "next": "等有具体比赛了再找他",
+    "owes": "none",
+    "since": "2026-11-06"
+   }
+  },
+  {
+   "id": "p018",
+   "name": "苏迟",
+   "alias": [],
+   "circle": "weak",
+   "categories": [
+    "线上同好"
+   ],
+   "tags": [
+    "线上同好",
+    "上海",
+    "写作",
+    "内容"
+   ],
+   "city": "上海",
+   "company": "自由职业",
+   "position": "写作者",
+   "skill": "内容创作/写作",
+   "resource": [
+    "互相看稿"
+   ],
+   "resources": [
+    "互相看稿"
+   ],
+   "howMet": "评论区私信",
+   "cares": "约好互相看下一稿",
+   "note": "都在写长文，互相看稿",
+   "lastContact": "2026-11-27",
+   "freqDays": 14,
+   "warmth": 37,
+   "source": "synthetic",
+   "openThread": {
+    "what": "约好互相看下一稿",
+    "next": "等我这稿写完了再分享",
+    "owes": "none",
+    "since": "2026-11-27"
+   }
+  },
+  {
+   "id": "p019",
+   "name": "叶小满",
+   "alias": [],
+   "circle": "weak",
+   "categories": [
+    "线上同好"
+   ],
+   "tags": [
+    "线上同好",
+    "北京",
+    "编辑",
+    "内容"
+   ],
+   "city": "北京",
+   "company": "某媒体",
+   "position": "编辑",
+   "skill": "内容编辑",
+   "resource": [
+    "长文修改建议"
+   ],
+   "resources": [
+    "长文修改建议"
+   ],
+   "howMet": "私信",
+   "cares": "她给我那篇长文提了五条很具体的修改意见",
+   "note": "给我提过一次很具体的长文修改意见",
+   "lastContact": "2026-09-20",
+   "freqDays": 30,
+   "warmth": 11,
+   "source": "synthetic",
+   "openThread": {
+    "what": "她给我那篇长文提了五条很具体的修改意见",
+    "next": "分享新版，并说清哪条采纳了",
+    "owes": "me",
+    "since": "2026-09-20"
+   }
+  },
+  {
+   "id": "p020",
+   "name": "阿栎",
+   "alias": [],
+   "circle": "weak",
+   "categories": [
+    "社群群友"
+   ],
+   "tags": [
+    "读书群",
+    "武汉",
+    "教育"
+   ],
+   "city": "武汉",
+   "company": "某教育机构",
+   "position": "教师",
+   "skill": "教育/阅读推广",
+   "resource": [
+    "书单推荐"
+   ],
+   "resources": [
+    "书单推荐"
+   ],
+   "howMet": "读书群里常见",
+   "cares": "群里聊到一本书，聊过两次",
+   "note": "读书群里常见，聊过两次",
+   "lastContact": "2026-11-18",
+   "freqDays": 30,
+   "warmth": 32,
+   "source": "synthetic",
+   "openThread": null
+  },
+  {
+   "id": "p021",
+   "name": "老陈",
+   "alias": [],
+   "circle": "weak",
+   "categories": [
+    "生活服务"
+   ],
+   "tags": [
+    "生活服务",
+    "成都",
+    "打印"
+   ],
+   "city": "成都",
+   "company": "某打印店",
+   "position": "店主",
+   "skill": "图文打印服务",
+   "resource": [
+    "打印/装订服务"
+   ],
+   "resources": [
+    "打印/装订服务"
+   ],
+   "howMet": "街角打印店",
+   "cares": "打印活动资料",
+   "note": "街角的打印店，留个联系方式备用",
+   "lastContact": "2026-10-30",
+   "freqDays": 30,
+   "warmth": 31,
+   "source": "synthetic",
+   "openThread": null
+  },
+  {
+   "id": "p022",
+   "name": "修车师傅",
+   "alias": [],
+   "circle": "weak",
+   "categories": [
+    "生活服务"
+   ],
+   "tags": [
+    "生活服务",
+    "广州",
+    "维修"
+   ],
+   "city": "广州",
+   "company": "某自行车摊",
+   "position": "维修师",
+   "skill": "维修服务",
+   "resource": [
+    "自行车维修"
+   ],
+   "resources": [
+    "自行车维修"
+   ],
+   "howMet": "自行车摊",
+   "cares": "补胎",
+   "note": "自行车摊，只记得姓王",
+   "lastContact": "2026-10-02",
+   "freqDays": 30,
+   "warmth": 17,
+   "source": "synthetic",
+   "openThread": null
+  },
+  {
+   "id": "p023",
+   "name": "纪桐",
+   "alias": [],
+   "circle": "acquaint",
+   "categories": [
+    "合作伙伴"
+   ],
+   "tags": [
+    "合作伙伴",
+    "成都",
+    "运营",
+    "设计"
+   ],
+   "city": "成都",
+   "company": "某活动工作室",
+   "position": "活动运营",
+   "skill": "活动运营/视觉设计",
+   "resource": [
+    "活动合作",
+    "排版设计",
+    "资源对接"
+   ],
+   "resources": [
+    "活动合作",
+    "排版设计",
+    "资源对接"
+   ],
+   "howMet": "一起办过活动",
+   "cares": "活动结束时她多做了一版排版",
+   "note": "一起办过活动，做事很稳",
+   "lastContact": "2026-11-25",
+   "freqDays": 45,
+   "warmth": 67,
+   "source": "synthetic",
+   "openThread": {
+    "what": "活动结束时她多做了一版排版",
+    "next": "当面说了谢谢",
+    "owes": "me",
+    "since": "2026-09-05",
+    "closedAt": "2026-09-13"
+   }
+  },
+  {
+   "id": "p024",
+   "name": "宋铃",
+   "alias": [],
+   "circle": "weak",
+   "categories": [
+    "社群群友"
+   ],
+   "tags": [
+    "读书会",
+    "杭州",
+    "社群运营"
+   ],
+   "city": "杭州",
+   "company": "某社区",
+   "position": "社群运营",
+   "skill": "社群运营",
+   "resource": [
+    "读书会活动"
+   ],
+   "resources": [
+    "读书会活动"
+   ],
+   "howMet": "读书会活动同组",
+   "cares": "读书会活动最后一次线下",
+   "note": "读书会活动同组，活动结束后各自忙了",
+   "lastContact": "2026-08-28",
+   "freqDays": 60,
+   "warmth": 14,
+   "source": "synthetic",
+   "openThread": null
+  },
+  {
+   "id": "p025",
+   "name": "柏舟",
+   "alias": [],
+   "circle": "weak",
+   "categories": [
+    "线上同好"
+   ],
+   "tags": [
+    "线上同好",
+    "深圳",
+    "独立开发",
+    "全栈"
+   ],
+   "city": "深圳",
+   "company": "独立开发者",
+   "position": "全栈工程师",
+   "skill": "独立开发/全栈",
+   "resource": [
+    "工具选型建议",
+    "技术咨询"
+   ],
+   "resources": [
+    "工具选型建议",
+    "技术咨询"
+   ],
+   "howMet": "私信",
+   "cares": "做独立开发的，聊过一次工具选择",
+   "note": "做独立开发的，聊过一次工具选择",
+   "lastContact": "2026-11-14",
+   "freqDays": 30,
+   "warmth": 32,
+   "source": "synthetic",
+   "openThread": null
+  },
+  {
+   "id": "p026",
+   "name": "贺兰",
+   "alias": [],
+   "circle": "acquaint",
+   "categories": [
+    "同事"
+   ],
+   "tags": [
+    "前同事",
+    "深圳",
+    "产品"
+   ],
+   "city": "深圳",
+   "company": "某企业",
+   "position": "产品经理",
+   "skill": "产品经理",
+   "resource": [
+    "交接模板",
+    "产品经验"
+   ],
+   "resources": [
+    "交接模板",
+    "产品经验"
+   ],
+   "howMet": "上一份工作同组",
+   "cares": "她说会把整理好的交接模板发我",
+   "note": "上一份工作同组，离职后各自忙了",
+   "lastContact": "2026-11-23",
+   "freqDays": 30,
+   "warmth": 62,
+   "source": "synthetic",
+   "openThread": {
+    "what": "她说会把整理好的交接模板发我",
+    "next": "等她方便时再问一句",
+    "owes": "them",
+    "since": "2026-11-23"
+   }
+  },
+  {
+   "id": "p027",
+   "name": "周砚",
+   "alias": [],
+   "circle": "core",
+   "categories": [
+    "同事"
+   ],
+   "tags": [
+    "同事",
+    "深圳",
+    "测试",
+    "质量"
+   ],
+   "city": "深圳",
+   "company": "某企业",
+   "position": "测试工程师",
+   "skill": "测试/质量保障",
+   "resource": [
+    "质量保障建议"
+   ],
+   "resources": [
+    "质量保障建议"
+   ],
+   "howMet": "现在工作同组",
+   "cares": "聊起附近一家新开的店，想找天一起吃饭",
+   "note": "现在工作同组，做事很细",
+   "lastContact": "2026-11-29",
+   "freqDays": 14,
+   "warmth": 83,
+   "source": "synthetic",
+   "openThread": {
+    "what": "聊起附近一家新开的店，想找天一起吃饭",
+    "next": "等两个人都有空",
+    "owes": "none",
+    "since": "2026-11-29"
+   }
+  },
+  {
+   "id": "p028",
+   "name": "楼下阿姨",
+   "alias": [],
+   "circle": "weak",
+   "categories": [
+    "邻居同城"
+   ],
+   "tags": [
+    "邻居",
+    "上海",
+    "社区"
+   ],
+   "city": "上海",
+   "company": "某社区",
+   "position": "居民",
+   "skill": "社区服务",
+   "resource": [
+    "代收快递"
+   ],
+   "resources": [
+    "代收快递"
+   ],
+   "howMet": "住同一层",
+   "cares": "帮我收过两次快递，还送过一次饺子",
+   "note": "住同一层，帮我收过两次快递",
+   "lastContact": "2026-11-12",
+   "freqDays": 30,
+   "warmth": 32,
+   "source": "synthetic",
+   "openThread": null
+  }
+ ],
+ "chunks": [
+  {
+   "pid": "p001",
+   "field": "identity",
+   "text": "林A 小静 长沙 某高校 测绘工程（在读） 测绘/地理信息 闺蜜 情绪支持 长沙 亲密朋友"
+  },
+  {
+   "pid": "p001",
+   "field": "relation",
+   "text": "至交 高中同学 最近联系 2026-08-14 联系频率 30 天"
+  },
+  {
+   "pid": "p001",
+   "field": "cares",
+   "text": "小细节的情感价值"
+  },
+  {
+   "pid": "p002",
+   "field": "identity",
+   "text": "林B 武汉 某高校 集成电路（在读） 集成电路 亲密朋友 同学 武汉 二次元 亲密朋友 同学校友"
+  },
+  {
+   "pid": "p002",
+   "field": "relation",
+   "text": "至交 初中的时候认识 最近联系 2026-08-13 联系频率 30 天"
+  },
+  {
+   "pid": "p002",
+   "field": "cares",
+   "text": "天官赐福之类的 我之前过生日的时候，送我 价格不低的玩偶，还给我写过很多信"
+  },
+  {
+   "pid": "p003",
+   "field": "identity",
+   "text": "林C 北京 某高校 卓越班（在读） 理工科在读 亲密朋友 同学 北京 追星 亲密朋友 同学校友"
+  },
+  {
+   "pid": "p003",
+   "field": "relation",
+   "text": "至交 高中同学 最近联系 2026-08-13 联系频率 30 天"
+  },
+  {
+   "pid": "p003",
+   "field": "cares",
+   "text": "追星（某位青年演员）"
+  },
+  {
+   "pid": "p004",
+   "field": "identity",
+   "text": "林D 在读学生 在读学生 同学 二次元 游戏 同学校友"
+  },
+  {
+   "pid": "p004",
+   "field": "relation",
+   "text": "核心圈 最近联系 2026-08-13 联系频率 30 天"
+  },
+  {
+   "pid": "p004",
+   "field": "cares",
+   "text": "喜欢玩《原神》、《崩铁》 极度看重情感，情感大于理性，内向。对我很好，生日的时候我没给她送礼物时，她还给我送了 我喜欢的角色周边。"
+  },
+  {
+   "pid": "p005",
+   "field": "identity",
+   "text": "林E 某一人公司/自由职业 创始人 创业/招聘面试 一人公司 合作伙伴 创业 合作伙伴 同行或创业者 面试经验 一人公司经营咨询 面试经验 一人公司经营咨询"
+  },
+  {
+   "pid": "p005",
+   "field": "relation",
+   "text": "认识 互联网 最近联系 2026-08-13 联系频率 30 天"
+  },
+  {
+   "pid": "p005",
+   "field": "cares",
+   "text": "一人公司 合作伙伴 创业 合作伙伴 同行或创业者 创业/招聘面试 创始人 偏好未记录"
+  },
+  {
+   "pid": "p006",
+   "field": "identity",
+   "text": "林F 上海 某高校 生物专业（在读） 内容运营/理财顾问 导师前辈 上海 运营 理财 导师前辈 公众号运营 私域运营 高考志愿咨询 理财建议 公众号运营 私域运营 高考志愿咨询 理财建议"
+  },
+  {
+   "pid": "p006",
+   "field": "relation",
+   "text": "相识 之前在小红书上刷到他的志愿课 最近联系 未记录 联系频率 30 天"
+  },
+  {
+   "pid": "p006",
+   "field": "cares",
+   "text": "赚钱变现，理想情怀，人非常好 之前给我送了一个 价格不低的某志愿填报会员，我靠这个会员一分都不浪费上了现在的学校。还教我们公众号运营知识，卖的非常便宜，而且都是干货"
+  },
+  {
+   "pid": "p007",
+   "field": "identity",
+   "text": "阿奶 长沙 某社区 退休 家庭支持 家人 长沙 情感支持 家人亲戚"
+  },
+  {
+   "pid": "p007",
+   "field": "relation",
+   "text": "至交 家人 最近联系 2026-11-30 联系频率 14 天"
+  },
+  {
+   "pid": "p007",
+   "field": "cares",
+   "text": "每周日的视频通话，问我吃没吃饭 每周日晚上视频，她只问我吃没吃饭"
+  },
+  {
+   "pid": "p008",
+   "field": "identity",
+   "text": "爸爸 长沙 某单位 职工 职工 家人 长沙 家人亲戚"
+  },
+  {
+   "pid": "p008",
+   "field": "relation",
+   "text": "至交 家人 最近联系 2026-11-27 联系频率 30 天"
+  },
+  {
+   "pid": "p008",
+   "field": "cares",
+   "text": "话少，但会认真看我发的东西 话少，但我发的东西他都会看"
+  },
+  {
+   "pid": "p009",
+   "field": "identity",
+   "text": "邱野 北京 某企业 运营 用户运营 高中同学 北京 运营 高中旧友 行业信息 行业信息"
+  },
+  {
+   "pid": "p009",
+   "field": "relation",
+   "text": "核心圈 高中同桌 最近联系 2026-06-05 联系频率 90 天"
+  },
+  {
+   "pid": "p009",
+   "field": "cares",
+   "text": "上次说回来聚一次，后来没约成 高中同桌，现在在北方工作 {'what': '上次说回来聚一次，后来没约成', 'next': '下次有空再约', 'owes': 'none', 'since': '2026-06-05'}"
+  },
+  {
+   "pid": "p010",
+   "field": "identity",
+   "text": "温澜 成都 自由职业 摄影 摄影/旅行 朋友 成都 摄影 旅行 朋友 旅行攻略 旅行攻略"
+  },
+  {
+   "pid": "p010",
+   "field": "relation",
+   "text": "核心圈 一起旅行的朋友 最近联系 2026-05-06 联系频率 60 天"
+  },
+  {
+   "pid": "p010",
+   "field": "cares",
+   "text": "上次聚会答应把照片发给她，还没挑好 一起旅行的朋友，上次聚会拍了很多照片 {'what': '上次聚会我答应把照片发给她，还没挑好', 'next': '挑好照片发过去', 'owes': 'me', 'since': '2026-05-06'}"
+  },
+  {
+   "pid": "p011",
+   "field": "identity",
+   "text": "简宁 深圳 某高校 在读 前端开发（在读） 同学 深圳 前端 在读 大学同班 学习资料 学习资料"
+  },
+  {
+   "pid": "p011",
+   "field": "relation",
+   "text": "核心圈 选修课认识，一起去过图书馆 最近联系 2026-11-21 联系频率 30 天"
+  },
+  {
+   "pid": "p011",
+   "field": "cares",
+   "text": "一起报了读书打卡，已经坚持两周 选修课认识的，一起去过图书馆 {'what': '她说要一起报那个读书打卡', 'next': '已经一起打卡两周了', 'owes': 'none', 'since': '2026-09-29', 'closedAt': '2026-10-22'}"
+  },
+  {
+   "pid": "p012",
+   "field": "identity",
+   "text": "傅清和 北京 某咨询工作室 合伙人 商业咨询/投融资 合作伙伴 北京 金融 咨询 合作伙伴 商业咨询 融资建议 方案评审 商业咨询 融资建议 方案评审"
+  },
+  {
+   "pid": "p012",
+   "field": "relation",
+   "text": "认识 一起做项目 最近联系 2026-08-28 联系频率 60 天"
+  },
+  {
+   "pid": "p012",
+   "field": "cares",
+   "text": "他帮忙看完了合作方案，给了几条具体建议 一起做项目的合作伙伴，帮我看过合作方案 {'what': '他帮忙看完了合作方案，给了几条具体建议', 'next': '把修改版发过去，并说明采纳了哪些意见', 'owes': 'me', 'since': '2026-08-28'}"
+  },
+  {
+   "pid": "p013",
+   "field": "identity",
+   "text": "白鹭 深圳 某企业 HR 招聘/HR 前同事 深圳 招聘 同事 岗位内推 面试反馈 岗位内推 面试反馈"
+  },
+  {
+   "pid": "p013",
+   "field": "relation",
+   "text": "认识 上一份工作同组 最近联系 2026-07-15 联系频率 90 天"
+  },
+  {
+   "pid": "p013",
+   "field": "cares",
+   "text": "前同事推荐了一个岗位，我去面试了 前同事，求职时推荐了一个岗位 {'what': '前同事推荐了一个岗位，我去面试了', 'next': '告诉她面试结果', 'owes': 'me', 'since': '2026-07-15'}"
+  },
+  {
+   "pid": "p014",
+   "field": "identity",
+   "text": "何允之 上海 某高校 教师 高校教师/课程设计 老师 上海 教育 老师 作业建议 课程指导 作业建议 课程指导"
+  },
+  {
+   "pid": "p014",
+   "field": "relation",
+   "text": "相识 课程老师 最近联系 2026-10-09 联系频率 45 天"
+  },
+  {
+   "pid": "p014",
+   "field": "cares",
+   "text": "他给了课程作业建议，让我试试另一种思路 课程老师，给过课程作业建议 {'what': '他给了课程作业建议，让我试试另一种思路', 'next': '反馈课程作业的进展', 'owes': 'me', 'since': '2026-10-09'}"
+  },
+  {
+   "pid": "p015",
+   "field": "identity",
+   "text": "柳成蹊 武汉 某企业 物流 物流/仓储 表哥 武汉 家人 家人亲戚 搬家帮忙 搬家帮忙"
+  },
+  {
+   "pid": "p015",
+   "field": "relation",
+   "text": "核心圈 表哥 最近联系 2026-11-20 联系频率 30 天"
+  },
+  {
+   "pid": "p015",
+   "field": "cares",
+   "text": "上次搬家来帮了忙，一起搬到很晚 住在邻市的表哥，上次搬家来帮了忙 {'what': '他上次搬家来帮了忙，一起搬到很晚', 'next': '告诉他已经安顿好了', 'owes': 'me', 'since': '2026-11-20'}"
+  },
+  {
+   "pid": "p016",
+   "field": "identity",
+   "text": "谷雨 深圳 某工作室 前端工程师 前端开发 黑客松队友 深圳 前端 项目协作 项目搭子 前端技术答疑 代码评审 前端技术答疑 代码评审"
+  },
+  {
+   "pid": "p016",
+   "field": "relation",
+   "text": "核心圈 黑客松队友 最近联系 2026-11-06 联系频率 14 天"
+  },
+  {
+   "pid": "p016",
+   "field": "cares",
+   "text": "他说会把项目代码整理好发我一份 黑客松队友，负责前端 {'what': '他说会把项目代码整理好发我一份', 'next': '问一下还整理吗，不整理也没关系', 'owes': 'them', 'since': '2026-11-06'}"
+  },
+  {
+   "pid": "p017",
+   "field": "identity",
+   "text": "程七 深圳 某工作室 后端工程师 后端开发 黑客松队友 深圳 后端 项目协作 项目搭子 后端技术答疑 组队参赛 后端技术答疑 组队参赛"
+  },
+  {
+   "pid": "p017",
+   "field": "relation",
+   "text": "核心圈 黑客松队友 最近联系 2026-11-06 联系频率 21 天"
+  },
+  {
+   "pid": "p017",
+   "field": "cares",
+   "text": "说好了下次有比赛还一起组 黑客松队友，说下次还一起 {'what': '说好了下次有比赛还一起组', 'next': '等有具体比赛了再找他', 'owes': 'none', 'since': '2026-11-06'}"
+  },
+  {
+   "pid": "p018",
+   "field": "identity",
+   "text": "苏迟 上海 自由职业 写作者 内容创作/写作 线上同好 上海 写作 内容 线上同好 互相看稿 互相看稿"
+  },
+  {
+   "pid": "p018",
+   "field": "relation",
+   "text": "弱关系 评论区私信 最近联系 2026-11-27 联系频率 14 天"
+  },
+  {
+   "pid": "p018",
+   "field": "cares",
+   "text": "约好互相看下一稿 都在写长文，互相看稿 {'what': '约好互相看下一稿', 'next': '等我这稿写完了再分享', 'owes': 'none', 'since': '2026-11-27'}"
+  },
+  {
+   "pid": "p019",
+   "field": "identity",
+   "text": "叶小满 北京 某媒体 编辑 内容编辑 线上同好 北京 编辑 内容 线上同好 长文修改建议 长文修改建议"
+  },
+  {
+   "pid": "p019",
+   "field": "relation",
+   "text": "弱关系 私信 最近联系 2026-09-20 联系频率 30 天"
+  },
+  {
+   "pid": "p019",
+   "field": "cares",
+   "text": "她给我那篇长文提了五条很具体的修改意见 给我提过一次很具体的长文修改意见 {'what': '她给我那篇长文提了五条很具体的修改意见', 'next': '分享新版，并说清哪条采纳了', 'owes': 'me', 'since': '2026-09-20'}"
+  },
+  {
+   "pid": "p020",
+   "field": "identity",
+   "text": "阿栎 武汉 某教育机构 教师 教育/阅读推广 读书群 武汉 教育 社群群友 书单推荐 书单推荐"
+  },
+  {
+   "pid": "p020",
+   "field": "relation",
+   "text": "弱关系 读书群里常见 最近联系 2026-11-18 联系频率 30 天"
+  },
+  {
+   "pid": "p020",
+   "field": "cares",
+   "text": "群里聊到一本书，聊过两次 读书群里常见，聊过两次"
+  },
+  {
+   "pid": "p021",
+   "field": "identity",
+   "text": "老陈 成都 某打印店 店主 图文打印服务 生活服务 成都 打印 生活服务 打印/装订服务 打印/装订服务"
+  },
+  {
+   "pid": "p021",
+   "field": "relation",
+   "text": "弱关系 街角打印店 最近联系 2026-10-30 联系频率 30 天"
+  },
+  {
+   "pid": "p021",
+   "field": "cares",
+   "text": "打印活动资料 街角的打印店，留个联系方式备用"
+  },
+  {
+   "pid": "p022",
+   "field": "identity",
+   "text": "修车师傅 广州 某自行车摊 维修师 维修服务 生活服务 广州 维修 生活服务 自行车维修 自行车维修"
+  },
+  {
+   "pid": "p022",
+   "field": "relation",
+   "text": "弱关系 自行车摊 最近联系 2026-10-02 联系频率 30 天"
+  },
+  {
+   "pid": "p022",
+   "field": "cares",
+   "text": "补胎 自行车摊，只记得姓王"
+  },
+  {
+   "pid": "p023",
+   "field": "identity",
+   "text": "纪桐 成都 某活动工作室 活动运营 活动运营/视觉设计 合作伙伴 成都 运营 设计 合作伙伴 活动合作 排版设计 资源对接 活动合作 排版设计 资源对接"
+  },
+  {
+   "pid": "p023",
+   "field": "relation",
+   "text": "认识 一起办过活动 最近联系 2026-11-25 联系频率 45 天"
+  },
+  {
+   "pid": "p023",
+   "field": "cares",
+   "text": "活动结束时她多做了一版排版 一起办过活动，做事很稳 {'what': '活动结束时她多做了一版排版', 'next': '当面说了谢谢', 'owes': 'me', 'since': '2026-09-05', 'closedAt': '2026-09-13'}"
+  },
+  {
+   "pid": "p024",
+   "field": "identity",
+   "text": "宋铃 杭州 某社区 社群运营 社群运营 读书会 杭州 社群运营 社群群友 读书会活动 读书会活动"
+  },
+  {
+   "pid": "p024",
+   "field": "relation",
+   "text": "弱关系 读书会活动同组 最近联系 2026-08-28 联系频率 60 天"
+  },
+  {
+   "pid": "p024",
+   "field": "cares",
+   "text": "读书会活动最后一次线下 读书会活动同组，活动结束后各自忙了"
+  },
+  {
+   "pid": "p025",
+   "field": "identity",
+   "text": "柏舟 深圳 独立开发者 全栈工程师 独立开发/全栈 线上同好 深圳 独立开发 全栈 线上同好 工具选型建议 技术咨询 工具选型建议 技术咨询"
+  },
+  {
+   "pid": "p025",
+   "field": "relation",
+   "text": "弱关系 私信 最近联系 2026-11-14 联系频率 30 天"
+  },
+  {
+   "pid": "p025",
+   "field": "cares",
+   "text": "做独立开发的，聊过一次工具选择 做独立开发的，聊过一次工具选择"
+  },
+  {
+   "pid": "p026",
+   "field": "identity",
+   "text": "贺兰 深圳 某企业 产品经理 产品经理 前同事 深圳 产品 同事 交接模板 产品经验 交接模板 产品经验"
+  },
+  {
+   "pid": "p026",
+   "field": "relation",
+   "text": "认识 上一份工作同组 最近联系 2026-11-23 联系频率 30 天"
+  },
+  {
+   "pid": "p026",
+   "field": "cares",
+   "text": "她说会把整理好的交接模板发我 上一份工作同组，离职后各自忙了 {'what': '她说会把整理好的交接模板发我', 'next': '等她方便时再问一句', 'owes': 'them', 'since': '2026-11-23'}"
+  },
+  {
+   "pid": "p027",
+   "field": "identity",
+   "text": "周砚 深圳 某企业 测试工程师 测试/质量保障 同事 深圳 测试 质量 同事 质量保障建议 质量保障建议"
+  },
+  {
+   "pid": "p027",
+   "field": "relation",
+   "text": "核心圈 现在工作同组 最近联系 2026-11-29 联系频率 14 天"
+  },
+  {
+   "pid": "p027",
+   "field": "cares",
+   "text": "聊起附近一家新开的店，想找天一起吃饭 现在工作同组，做事很细 {'what': '聊起附近一家新开的店，想找天一起吃饭', 'next': '等两个人都有空', 'owes': 'none', 'since': '2026-11-29'}"
+  },
+  {
+   "pid": "p028",
+   "field": "identity",
+   "text": "楼下阿姨 上海 某社区 居民 社区服务 邻居 上海 社区 邻居同城 代收快递 代收快递"
+  },
+  {
+   "pid": "p028",
+   "field": "relation",
+   "text": "弱关系 住同一层 最近联系 2026-11-12 联系频率 30 天"
+  },
+  {
+   "pid": "p028",
+   "field": "cares",
+   "text": "帮我收过两次快递，还送过一次饺子 住同一层，帮我收过两次快递"
+  }
+ ]
+}

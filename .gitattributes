@@ -1,0 +1,14 @@
+# 统一用 LF 存储，避免 Windows 端 CRLF 影响 AIUI 解析
+* text=auto
+*.js text eol=lf
+*.mjs text eol=lf
+*.ink text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.gitattributes text eol=lf
+*.gitignore text eol=lf
+
+# 二进制产物不要当文本处理
+*.bundle binary
+*.zip binary

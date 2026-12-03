@@ -1,0 +1,41 @@
+{
+  "version": "1.0.0",
+  "built": "2026-12-03",
+  "ok": true,
+  "meta": {
+    "version": "1.0.0",
+    "built": "2026-12-03",
+    "people": 28,
+    "chunks": 84,
+    "chars": 4597,
+    "fields": [
+      "cares",
+      "identity",
+      "relation"
+    ],
+    "cities": [
+      "上海",
+      "北京",
+      "广州",
+      "成都",
+      "杭州",
+      "武汉",
+      "深圳",
+      "长沙"
+    ]
+  },
+  "outputs": {
+    "aiui/lib/kb.js": 30732,
+    "aiui/lib/lexicon.js": 3632,
+    "server/kb.json": 37151
+  },
+  "concepts": 29,
+  "provinces": 8,
+  "checks": [
+    "people=28",
+    "chunks=84",
+    "每人均有 identity/relation/cares 三片",
+    "无 U+FFFD / NUL / 零宽字符 / BOM",
+    "id 唯一"
+  ]
+}

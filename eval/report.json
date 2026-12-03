@@ -1,0 +1,256 @@
+{
+  "generatedAt": "2026-12-03T06:30:47.589Z",
+  "metrics": {
+    "positives": 27,
+    "negatives": 3,
+    "recall_at_1": 0.9259259259259259,
+    "recall_at_3": 1,
+    "mrr": 0.9629629629629629,
+    "negative_accuracy": 1,
+    "latency_p50_ms": 0.191,
+    "latency_p95_ms": 1.14,
+    "samples": 30
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "text": "去深圳找个会前端开发的朋友",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p011"
+    },
+    {
+      "id": "q02",
+      "text": "北京有没有做内容的",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p019"
+    },
+    {
+      "id": "q03",
+      "text": "成都有没有搞设计的",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p023"
+    },
+    {
+      "id": "q04",
+      "text": "上海能写东西的人",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p018"
+    },
+    {
+      "id": "q05",
+      "text": "深圳做后端的",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p017"
+    },
+    {
+      "id": "q06",
+      "text": "杭州做社群的",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p024"
+    },
+    {
+      "id": "q07",
+      "text": "武汉搞教育的",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p020"
+    },
+    {
+      "id": "q08",
+      "text": "谁在做投融资咨询",
+      "ok": true,
+      "rank": 2,
+      "notice": "",
+      "top": "p005"
+    },
+    {
+      "id": "q09",
+      "text": "找个 HR 帮我看看简历",
+      "ok": true,
+      "rank": 2,
+      "notice": "",
+      "top": "p005"
+    },
+    {
+      "id": "q10",
+      "text": "深圳有做产品的吗",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p026"
+    },
+    {
+      "id": "q11",
+      "text": "有没有测试工程师",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p027"
+    },
+    {
+      "id": "q12",
+      "text": "成都能打印的地方",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p021"
+    },
+    {
+      "id": "q13",
+      "text": "广州修车的",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p022"
+    },
+    {
+      "id": "q14",
+      "text": "上海社区里的人",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p028"
+    },
+    {
+      "id": "q15",
+      "text": "深圳独立开发的",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p025"
+    },
+    {
+      "id": "q16",
+      "text": "有没有做网站的",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p016"
+    },
+    {
+      "id": "q17",
+      "text": "谁会写公众号",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p006"
+    },
+    {
+      "id": "q18",
+      "text": "想找个能做海报的",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p023"
+    },
+    {
+      "id": "q19",
+      "text": "谁懂芯片",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p002"
+    },
+    {
+      "id": "q20",
+      "text": "北京有没有做物流的",
+      "ok": true,
+      "rank": "-",
+      "notice": "你要的北京没有更合适的人，最接近的是武汉·柳成蹊",
+      "top": "p015"
+    },
+    {
+      "id": "q21",
+      "text": "帮我找个会开飞机的",
+      "ok": true,
+      "rank": "-",
+      "notice": "档案里没有这类人，换个说法或城市试试",
+      "top": "p008"
+    },
+    {
+      "id": "q22",
+      "text": "查小静",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p001"
+    },
+    {
+      "id": "q23",
+      "text": "林A",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p001"
+    },
+    {
+      "id": "q24",
+      "text": "老陈",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p021"
+    },
+    {
+      "id": "q25",
+      "text": "楼下阿姨",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p028"
+    },
+    {
+      "id": "q26",
+      "text": "修车师傅",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p022"
+    },
+    {
+      "id": "q27",
+      "text": "阿奶",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p007"
+    },
+    {
+      "id": "q28",
+      "text": "谷雨",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p016"
+    },
+    {
+      "id": "q29",
+      "text": "白鹭",
+      "ok": true,
+      "rank": 1,
+      "notice": "",
+      "top": "p013"
+    },
+    {
+      "id": "q30",
+      "text": "张三丰",
+      "ok": true,
+      "rank": "-",
+      "notice": "未找到该姓名",
+      "top": "-"
+    }
+  ]
+}

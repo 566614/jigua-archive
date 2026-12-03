@@ -1,0 +1,19 @@
+{
+  "name": "jigua-archive",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "记挂·档案眼 — Rokid AIUI 智能体黑客松成都站参赛作品（端侧档案检索 + 可选大模型增强）",
+  "scripts": {
+    "kb": "python kb/build_kb.py",
+    "smoke": "node eval/smoke.mjs",
+    "verify": "node eval/verify.mjs",
+    "eval": "node eval/run_eval.mjs",
+    "cross": "python eval/cross_check.py",
+    "test": "node eval/smoke.mjs && node eval/verify.mjs && node eval/run_eval.mjs && python eval/cross_check.py",
+    "api": "python server/api.py"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
