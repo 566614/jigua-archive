@@ -38,19 +38,26 @@ fs.writeFileSync(SIM, setup, 'utf8');
 const mod = await import(pathToFileURL(SIM).href + '?t=' + Date.now());
 fs.unlinkSync(SIM);
 
-function run(text) {
+function run(text, taps) {
   const logic = mod.default;
   const page = Object.assign({}, logic);
   page.data = JSON.parse(JSON.stringify(logic.data));
   page.setData = function (patch) { Object.assign(page.data, patch); };
   page.onLoad({ text: text });
+  // taps 用来模拟镜腿轻触；每次先把 lastTap 归零绕过 650ms 防抖
+  for (let i = 0; i < (taps || 0); i += 1) {
+    page.data.lastTap = 0;
+    page.onTap();
+  }
   return page.data.state;
 }
 
 const scenes = [
   { key: 'standby', label: '待机', text: '' },
+  { key: 'nearby', label: '临场候选', text: '这人是谁' },
   { key: 'find', label: '找人命中', text: '去深圳找个会前端开发的朋友' },
   { key: 'recall', label: '认人命中', text: '查小静' },
+  { key: 'blank', label: '都没对上', text: '这人是谁', taps: 5 },
   { key: 'miss', label: '未命中', text: '帮我找个会开飞机的' },
 ];
 
@@ -83,16 +90,15 @@ function esc(s) {
 }
 
 function measure(state) {
-  // 粗略估算：13px 中文约等于 13px 宽；用于提前发现超宽
-  const widths = state.lines.map(function (l, i) {
-    const size = i === 0 ? 16 : 13;
-    return Math.round(String(l).length * size);
+  // 按各行的真实字号估算（16 / 12 / 14 / 14），用于提前发现超宽
+  const sizes = [16, 12, 14, 14];
+  return state.lines.map(function (l, i) {
+    return Math.round(String(l).length * sizes[i]);
   });
-  return widths;
 }
 
 const frames = scenes.map(function (s) {
-  const state = run(s.text);
+  const state = run(s.text, s.taps);
   return { label: s.label, state: state, widths: measure(state) };
 });
 
@@ -119,7 +125,7 @@ ${style.replace(/\.screen\s*\{/, '.device .screen {')}
 </style></head><body>
 <h1>档案眼 · 真机尺寸预览</h1>
 <p class="note">画布 480×352 px，安全区内缩 水平 16 / 垂直 12，主绿 #40FF5E。
-下方四帧由 index.ink 的真实样式与真实页面逻辑输出生成，斜纹格代表真实环境（透明区会透出）。</p>
+下方各帧由 index.ink 的真实样式与真实页面逻辑输出生成，斜纹格代表真实环境（透明区会透出）。</p>
 <div class="grid">
 ${frames.map(function (f) {
   return '  <div class="unit"><div class="cap"><span>' + f.label + ' · ' + f.state.phase +
@@ -133,7 +139,7 @@ ${frames.map(function (f) {
 fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.writeFileSync(OUT_HTML, html, 'utf8');
 
-console.log('=== 四态渲染数据 ===');
+console.log('=== 各态渲染数据 ===');
 for (const f of frames) {
   console.log('  [' + f.label + '] phase=' + f.state.phase + ' 行宽=' + f.widths.join(','));
   f.state.lines.forEach(function (l) { if (l) console.log('       ' + l); });

@@ -152,6 +152,138 @@ export function classify(text) {
   return 'unknown';
 }
 
+/* ------------------------------------------------------------------ *
+ * 临场认人：用户不知道对方叫什么，只知道「眼前这个人我认识」
+ *
+ * 这一层存在的理由：说名字调档、说需求找人，两个入口都要求用户
+ * 先知道自己要什么。但真实的尴尬是「我不知道他叫什么，也不好意思问」，
+ * 那种场合下前两个入口全都用不上。
+ *
+ * 所以这里接受的是「指代词」而不是姓名：
+ *   「这人」「这位」「对面那个」「刚才那个」「我认识吗」「想不起来了」
+ * ------------------------------------------------------------------ */
+
+const SITUATIONAL_WORDS = [
+  '这人', '这位', '这个人', '那位', '那个', '对面', '旁边', '眼前', '面前',
+  '刚才那', '刚那', '站在我', '走过来', '跟我打招呼', '我认识吗', '这人是谁'
+];
+const BLANK_WORDS = [
+  '不记得', '想不起来', '脸熟', '眼熟', '好像见过', '忘了叫啥', '叫不上名字',
+  '记不清', '认不出', '记不住'
+];
+
+/* 是不是「我认不出眼前这个人」类请求。
+   判断要点：有指代/记忆空白信号，且没有附带城市或能力 —— 一旦附带了具体
+   条件（「找这个做前端的」），那就是找人需求，不能抢走。 */
+export function isSituational(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return false;
+
+  for (let i = 0; i < BLANK_WORDS.length; i += 1) {
+    if (raw.indexOf(BLANK_WORDS[i]) >= 0) return true;
+  }
+
+  let hasIndex = false;
+  for (let i = 0; i < SITUATIONAL_WORDS.length; i += 1) {
+    if (raw.indexOf(SITUATIONAL_WORDS[i]) >= 0) { hasIndex = true; break; }
+  }
+  if (!hasIndex) return false;
+
+  if (extractCity(raw).cities.length) return false;
+  if (extractConcepts(raw).length) return false;
+  return true;
+}
+
+/* 距今天数。不直接用 new Date(str)，避免字符串被按 UTC 解析产生一天偏移。 */
+export function daysSince(dateStr) {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(dateStr || '').trim());
+  if (!m) return -1;
+  const then = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const d = new Date();
+  const now = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const diff = Math.round((now - then) / 86400000);
+  return diff < 0 ? 0 : diff;
+}
+
+/* 场景候选：不假设 GPS、不读日历，只用库内三个真实信号
+     ① 最近联系新鲜度（越近越可能再遇到）
+     ② 关系强度 warmth
+     ③ 档案完整度（有城市、有来由 = 更容易被认出来）
+   刻意不叫「此刻在你身边的人」—— 那需要有定位，我们没有，也不该要。
+
+   还有一个关键修正：不能只按「遇到概率」排。
+   家人天天见，但你不会忘记奶奶的脸；真正需要眼镜的是一年见两次的弱联系。
+   所以最终排序 = P(遇到) × P(认不出 | 遇到)，后面这个因子按圈层给。 */
+const RECOGNITION = {
+  zhijiao: 0.55,   // 至交家人：见到基本就认出来了
+  core: 0.75,
+  acquaint: 1.0,
+  known: 1.05,
+  weak: 1.1        // 弱联系：最容易当面叫不出名字
+};
+
+/* 物理偶遇可能性。「怎么认识的」其实暗示了见面频率：
+   线上认识的（私信 / 评论区 / 群里）几乎不会在街上碰到，
+   不压下去就会把「评论区的网友」排到「同组同事」前面 —— 那样整个列表就废了。 */
+function meetWeight(howMet) {
+  const how = String(howMet || '');
+  if (!how) return 0.6;
+  if (how.indexOf('现在工作') >= 0) return 1.2;
+  if (how.indexOf('同组') >= 0 || how.indexOf('同事') >= 0) return 1.0;
+  if (how.indexOf('同一层') >= 0 || how.indexOf('楼下') >= 0 || how.indexOf('店') >= 0 || how.indexOf('摊') >= 0) return 1.1;
+  if (how.indexOf('同学') >= 0) return 0.9;
+  if (how.indexOf('活动') >= 0 || how.indexOf('项目') >= 0 || how.indexOf('黑客松') >= 0 || how.indexOf('选修课') >= 0) return 0.9;
+  if (how.indexOf('家人') >= 0 || how.indexOf('表哥') >= 0 || how.indexOf('亲戚') >= 0) return 0.8;
+  if (how.indexOf('老师') >= 0 || how.indexOf('课程') >= 0) return 0.7;
+  if (how.indexOf('私信') >= 0 || how.indexOf('评论') >= 0 || how.indexOf('小红') >= 0 || how.indexOf('群') >= 0 || how.indexOf('网上') >= 0 || how.indexOf('互联网') >= 0) return 0.35;
+  return 0.6;
+}
+
+export function nearby(options) {
+  const opts = options || {};
+  const city = String(opts.city || '').trim();
+  const topN = opts.topN || 3;
+  const rows = [];
+
+  for (let i = 0; i < PEOPLE.length; i += 1) {
+    const person = PEOPLE[i];
+    if (city && String(person.city || '').indexOf(city) < 0) continue;
+
+    const days = daysSince(person.lastContact);
+    let fresh = 0;
+    if (days >= 0) {
+      if (days <= 7) fresh = 50;
+      else if (days <= 30) fresh = 40;
+      else if (days <= 60) fresh = 25;
+      else if (days <= 120) fresh = 12;
+      else fresh = 4;
+    }
+    const warm = (warmthOf(person) / 100) * 30;
+    const complete = (person.city ? 4 : 0) + (person.howMet ? 4 : 0);
+    const unknown = RECOGNITION[person.circle] === undefined ? 1 : RECOGNITION[person.circle];
+    const meet = meetWeight(person.howMet);
+
+    rows.push({
+      person: person,
+      days: days,
+      score: Math.round((fresh + warm + complete) * unknown * meet)
+    });
+  }
+
+  rows.sort(function (a, b) {
+    if (b.score !== a.score) return b.score - a.score;
+    if (b.person.warmth !== a.person.warmth) return b.person.warmth - a.person.warmth;
+    return String(a.person.id) < String(b.person.id) ? -1 : 1;
+  });
+
+  return {
+    kind: 'nearby',
+    city: city,
+    pool: rows.length,
+    items: rows.slice(0, topN)
+  };
+}
+
 export function extractCity(text) {
   const raw = String(text || '');
   for (let i = 0; i < CITY_LIST.length; i += 1) {

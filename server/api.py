@@ -15,6 +15,7 @@ api.py — 档案眼后端服务（Python 标准库，零第三方依赖）。
   GET  /stats           知识库统计
   POST /api/search      {"query": "...", "topN": 5}
   POST /api/recall      {"query": "小静"}
+  POST /api/nearby      {"city": "深圳", "topN": 5}   临场候选：最近可能遇到、但一下叫不出名字的人
 """
 
 from __future__ import annotations
@@ -86,7 +87,9 @@ const DEMOS = [
   '谁懂芯片',
   '帮我找个会开飞机的',
   '查小静',
-  '老陈'
+  '老陈',
+  '这人是谁',
+  '想不起来了'
 ];
 const chips = document.getElementById('chips');
 DEMOS.forEach(function (t) {
@@ -99,13 +102,23 @@ DEMOS.forEach(function (t) {
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 
+/* 控制台路由用。权威判断在 server/search_engine.py 的 is_situational()，
+   与端侧 retrieval.js 的 isSituational() 同一套词表 —— 这里只为决定调哪个接口。 */
+const SIT_WORDS = ['这人','这位','这个人','那位','对面','旁边','刚才那','我认识吗','这人是谁'];
+const BLANK_WORDS2 = ['不记得','想不起来','脸熟','眼熟','好像见过','忘了叫啥','叫不上名字','记不清','认不出','记不住'];
+function isSit(t) {
+  if (BLANK_WORDS2.some(w => t.indexOf(w) >= 0)) return true;
+  if (!SIT_WORDS.some(w => t.indexOf(w) >= 0)) return false;
+  return !/上海|北京|广州|成都|杭州|武汉|深圳|长沙|前端|运营|设计|写作|芯片/.test(t);
+}
+
 async function run() {
   const q = document.getElementById('q').value.trim();
   if (!q) return;
   const out = document.getElementById('out');
   out.innerHTML = '<div class="notice">检索中…</div>';
   const t0 = performance.now();
-  const mode = /^(查|看看|调档)/.test(q) ? 'recall' : 'search';
+  const mode = /^(查|看看|调档)/.test(q) ? 'recall' : (isSit(q) ? 'nearby' : 'search');
   const res = await fetch('/api/' + mode, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -113,6 +126,22 @@ async function run() {
   });
   const data = await res.json();
   const ms = (performance.now() - t0).toFixed(1);
+
+  if (mode === 'nearby') {
+    if (!data.items || !data.items.length) {
+      out.innerHTML = '<div class="notice">没有候选</div>';
+      return;
+    }
+    out.innerHTML = '<div class="notice">' + esc(ms) + ' ms · 按「最近联系 × 能偶遇 × 认不出」排序 · 共 ' +
+      data.pool + ' 人可排</div>' + data.items.map(function (it, i) {
+        return '<div class="card' + (i === 0 ? ' top' : '') + '">' +
+          '<div class="n">' + esc(it.person.name) + '<span class="s">' + it.score + ' 分</span></div>' +
+          '<div class="m">' + esc(it.person.relationship) + '<br>' +
+          (it.days >= 0 ? '上次联系 ' + it.days + ' 天前' : '联系时间未记录') + '<br>' +
+          '<b>别叫名字，问：</b>' + esc(it.safety) + '</div></div>';
+      }).join('');
+    return;
+  }
 
   if (mode === 'recall') {
     if (!data.found) {
@@ -146,7 +175,7 @@ fetch('/stats').then(r => r.json()).then(function (s) {
   document.getElementById('ver').textContent = 'RF-' + s.people + ' / ' + s.chunks + ' chunks';
   document.getElementById('meta').innerHTML =
     '知识库 v' + s.version + ' · ' + s.people + ' 人 / ' + s.chunks + ' 分片 · 词典条目 ' + s.entries +
-    ' · 平均分片长度 ' + s.avgChunkLen + ' 字<br>接口：<code>POST /api/search</code> · <code>POST /api/recall</code> · <code>GET /stats</code>';
+    ' · 平均分片长度 ' + s.avgChunkLen + ' 字<br>接口：<code>POST /api/search</code> · <code>POST /api/recall</code> · <code>POST /api/nearby</code> · <code>GET /stats</code>';
 });
 </script>
 </body>
@@ -204,6 +233,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(engine.search(query, top_n=top_n))
         elif path == "/api/recall":
             self._json(engine.recall(query))
+        elif path == "/api/nearby":
+            self._json(engine.nearby(city=str(payload.get("city") or ""), top_n=top_n))
         else:
             self._json({"error": "not found", "path": path}, 404)
 

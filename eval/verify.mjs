@@ -58,6 +58,10 @@ try { defJson = JSON.parse(defRaw); } catch (e) { /* handled below */ }
 check('script def 是合法 JSON', !!defJson);
 check('schema 声明了 text 入参', !!(defJson && defJson.schema && defJson.schema.data && defJson.schema.data.properties && defJson.schema.data.properties.text));
 check('schema required 含 text', !!(defJson && defJson.schema && defJson.schema.data && (defJson.schema.data.required || []).indexOf('text') >= 0));
+// onTap 只能挂一次：挂在 .screen 上即整屏可点；若 footer 也挂，冒泡会让一次点击执行两次
+check('onTap 只绑定一次（避免冒泡双触发）', (inkRaw.match(/bindtap="onTap"/g) || []).length === 1,
+  String((inkRaw.match(/bindtap="onTap"/g) || []).length));
+check('onTap 挂在整屏而非 24px 底条', /<view class="screen" bindtap="onTap">/.test(inkRaw));
 
 console.log('\n=== 2. 语法校验 ===');
 const stubbed = setupRaw.replace(
@@ -131,6 +135,59 @@ const after = q5.data.state.lines[0];
 console.log('  翻页前: ' + before);
 console.log('  翻页后: ' + after + '  footer=' + q5.data.state.footer);
 check('点击能翻到下一位', before !== after || q5.data.state.footer.indexOf('/') > 0);
+
+console.log('\n=== 4. 临场认人（不认识眼前这个人） ===');
+
+const z1 = run('这人是谁');
+const zs1 = dump('临场·这人是谁', z1);
+check('指代词进入临场态', zs1.phase === 'result' && zs1.footer.indexOf('/') > 0, zs1.footer);
+check('临场第一行是具体某人', /^01 .+ · .+ · .+$/.test(zs1.lines[0]), zs1.lines[0]);
+check('第二行是记忆锚点', zs1.lines[1].indexOf('上次') >= 0, zs1.lines[1]);
+check('第四行是不含姓名的开场白', zs1.lines[3].indexOf('另选') < 0 && zs1.lines[3].length > 4, zs1.lines[3]);
+
+// 排序要满足两条性质，而不是钉死某个名字（日子一过天数就变，钉死会假挂）
+const topPerson = (z1._results || [])[0] ? z1._results[0].person : {};
+check('首位不是在线上才认识的人', !/私信|评论|群|小红/.test(String(topPerson.howMet || '')), String(topPerson.howMet));
+check('家人不排第一（认得出的人不需要眼镜）', ['阿奶', '爸爸'].every(function (n) { return zs1.lines[0].indexOf(n) < 0; }), zs1.lines[0]);
+
+const z2 = run('不记得他叫什么了');
+dump('临场·不记得', z2);
+check('记忆空白类说法也能进临场', z2.data.state.phase === 'result' && z2.data.state.footer.indexOf('/') > 0);
+
+const z3 = run('我认不出这人');
+dump('临场·认不出', z3);
+check('认不出类说法也能进临场', z3.data.state.phase === 'result' && z3.data.state.footer.indexOf('/') > 0);
+
+// 指代词 + 具体能力 = 还是找人，不能被临场抢走
+const z4 = run('帮我找这人做前端的');
+dump('指代但带能力', z4);
+check('指代+能力仍走找人', z4.data.state.phase === 'result' && z4.data.state.footer.indexOf('/') < 0, z4.data.state.footer);
+
+// 待机态轻触镜腿（相当于扶了一下眼镜）
+const z5 = run('');
+z5.data.lastTap = 0;
+z5.onTap();
+const zs5 = dump('待机轻触', z5);
+check('待机轻触调出临场候选', zs5.phase === 'result' && zs5.footer.indexOf('/') > 0, zs5.footer);
+
+// 翻完所有候选 → 救场卡；再点 → 回待机
+const z6 = run('');
+z6.data.lastTap = 0;
+z6.onTap();
+let guard = 0;
+while (z6.data.state.phase === 'result' && guard < 20) {
+  z6.data.lastTap = 0;
+  z6.onTap();
+  guard += 1;
+}
+const zs6 = dump('翻完候选', z6);
+check('翻完候选给救场卡', zs6.phase === 'blank', zs6.phase);
+check('救场卡含万能开场', zs6.lines.join('').indexOf('好久不见') >= 0, JSON.stringify(zs6.lines));
+check('救场卡提醒别叫名字', zs6.lines.join('').indexOf('叫名字') >= 0, JSON.stringify(zs6.lines));
+
+z6.data.lastTap = 0;
+z6.onTap();
+check('救场卡再点回待机', z6.data.state.phase === 'standby', z6.data.state.phase);
 
 fs.unlinkSync(SIM);
 

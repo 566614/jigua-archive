@@ -1,7 +1,7 @@
 <script type="application/json" def>
 {
   "navigationBarTitleText": "档案眼 · ARCHIVE",
-  "description": "记挂档案眼：说需求出人选、说名字出档案，四行绿字只有佩戴者看得见。",
+  "description": "记挂档案眼：说需求出人选、说名字出档案、认不出人时给一句不露馅的开场白；四行绿字只有佩戴者看得见。",
   "schema": {
     "data": {
       "type": "object",
@@ -9,7 +9,7 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "用户说的一句完整指令。找人示例：去深圳找个会前端开发的朋友。认人示例：查小静。展开示例：帮我给小静写句话。"
+          "description": "用户说的一句话。找人示例：去深圳找个会前端开发的朋友。认人示例：查小静。临场示例：这人是谁 / 想不起来了（不给名字，也能调出最近可能遇到的人和一句安全开场白）。展开示例：帮我给小静写句话。"
         }
       },
       "required": ["text"]
@@ -19,12 +19,13 @@
 </script>
 
 <script setup>
-import { search, recall, classify } from '../../lib/retrieval.js';
-import { profileLines, findLines, missLines, archiveCode, openerShort, invitationFull, cut } from '../../lib/compose.js';
+import { search, recall, classify, nearby, isSituational } from '../../lib/retrieval.js';
+import { profileLines, findLines, missLines, archiveCode, openerShort, invitationFull, cut, nearbyLines, blankLines } from '../../lib/compose.js';
 import { enhanceOpener } from '../../lib/enhance.js';
 
 const ENHANCE_WORDS = ['展开', '写句话', '帮我说', '怎么说', '写一句', '生成话术'];
 const STANDBY_HINT = '说需求找人 · 说名字调档';
+const STANDBY_HINT_TAP = '扶一下眼镜 · 看最近遇到谁';
 
 function pad2(n) { return n < 10 ? '0' + n : String(n); }
 function nowTime() { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
@@ -40,8 +41,8 @@ function standby() {
   return {
     phase: 'standby',
     code: 'RF-000 / 2026',
-    lines: ['ARCHIVE // STANDBY', STANDBY_HINT, '', ''],
-    footer: '● 待机中',
+    lines: ['ARCHIVE // STANDBY', STANDBY_HINT, STANDBY_HINT_TAP, ''],
+    footer: '● 待机中 · 可轻触',
     time: nowTime()
   };
 }
@@ -62,6 +63,8 @@ export default {
     this._index = 0;
     this._person = null;
     this._fallbackLines = null;
+    this._nearby = null;
+    this._mode = '';
     this.handle(String(input.text || ''));
   },
 
@@ -71,6 +74,8 @@ export default {
 
     if (!raw) {
       this._results = [];
+      this._mode = '';
+      this._person = null;
       this.setData({ state: standby() });
       return;
     }
@@ -78,6 +83,13 @@ export default {
     // 「展开」类指令走大模型增强，失败就回退到模板话术
     if (containsAny(raw, ENHANCE_WORDS) && this._person) {
       this.runEnhance(this._person);
+      return;
+    }
+
+    // 「我认不出眼前这个人」—— 必须放在找人/认人之前判断。
+    // 这类请求里没有姓名也没有需求词，走原逻辑会掉进「没找到」。
+    if (isSituational(raw)) {
+      this.runNearby('');
       return;
     }
 
@@ -92,6 +104,7 @@ export default {
     if (found.found) {
       this._person = found.person;
       this._results = [];
+      this._mode = 'recall';
       this._fallbackLines = profileLines(found.person);
       this.setData({
         state: stateOf('result', archiveCode(found.person), this._fallbackLines, '● ACCESS GRANTED')
@@ -107,10 +120,15 @@ export default {
       return;
     }
 
+    // 到这一步说明既不是找人、也不是认人，很可能就是「当场认不出人」。
+    // 第四行直接给出临场入口，别让用户停在死路上。
+    const missOut = missLines('', '');
+    missOut[3] = '认不出人？轻触镜腿看看';
     this._person = null;
     this._results = [];
+    this._mode = '';
     this.setData({
-      state: stateOf('miss', 'RF-000 / 2026', missLines('', ''), '● 未命中')
+      state: stateOf('miss', 'RF-000 / 2026', missOut, '● 未命中 · 可轻触')
     });
   },
 
@@ -120,10 +138,12 @@ export default {
     this._results = matches;
     this._index = 0;
     this._person = null;
+    this._mode = 'find';
 
     if (!matches.length || !result.confident) {
       const nearest = matches.length ? (matches[0].name + ' ' + matches[0].score + '分') : '';
       this._results = [];
+      this._mode = '';
       this.setData({
         state: stateOf('miss', 'RF-000 / 2026', missLines(result.notice, nearest), '● 未命中')
       });
@@ -140,6 +160,55 @@ export default {
       state: stateOf('result', 'RF-' + String(top.id).replace(/[^0-9]/g, '') + ' / 2026', lines, '● ACCESS GRANTED')
     });
   },
+
+  /* 临场候选：用户认不出眼前这个人时调出来的清单。
+     不假设定位、不读日历，只按「最近联系 + 关系强度」排，这不叫撒谎，
+     因为最近联系过的人本来就是最可能再遇到的。 */
+  runNearby(city) {
+    const result = nearby({ city: city, topN: 5 });
+    this._nearby = result;
+    this._results = result.items || [];
+    this._index = 0;
+    this._mode = 'nearby';
+
+    if (!this._results.length) {
+      this._person = null;
+      this._fallbackLines = blankLines();
+      this.setData({
+        state: stateOf('blank', 'RF-000 / 2026', this._fallbackLines, '● 没查到 · 别叫名字')
+      });
+      return;
+    }
+
+    this.showNearbyAt(0);
+  },
+
+  /* 候选翻完一个都没对上 —— 说明这个人不在库里。
+     这时候直接回待机等于把用户丢在尴尬现场，所以给一张救场卡。 */
+  showBlank() {
+    this._mode = 'blank';
+    this._person = null;
+    this._fallbackLines = blankLines();
+    this.setData({
+      state: stateOf('blank', 'RF-000 / 2026', this._fallbackLines, '● 都没对上 · 用这句')
+    });
+  },
+
+  showNearbyAt(i) {
+    const items = (this._results || []);
+    const entry = items[i];
+    if (!entry) return;
+
+    this._index = i;
+    this._person = entry.person;
+    const lines = nearbyLines(entry);
+    this._fallbackLines = lines;
+    this.setData({
+      state: stateOf('result', archiveCode(entry.person), lines,
+        '● 第 ' + (i + 1) + '/' + items.length + ' 位 · 点一下换人')
+    });
+  },
+
 
   /* 大模型增强：先显示生成中，6 秒内回不来就静默用模板 */
   runEnhance(person) {
@@ -184,8 +253,40 @@ export default {
 
     const self = this;
     const list = this._results || [];
+    const phase = this.data.state.phase;
 
-    if (list.length > 1 && this.data.state.phase === 'result') {
+    /* 待机态轻触镜腿 = 调出「最近可能遇到的人」。
+       这是本应用对「见到人想不起是谁」的唯一低门槛入口：
+       动作在外人看来只是扶了一下眼镜，不用掏手机、不用开口问。 */
+    if (phase === 'standby') {
+      this.runNearby('');
+      return;
+    }
+
+    // 救场卡：再点一下回待机，不留死胡同
+    if (phase === 'blank') {
+      this.reset();
+      return;
+    }
+
+    if (!list.length) {
+      this.reset();
+      return;
+    }
+
+    /* 临场候选逐个翻；翻到最后一位再点，给救场卡而不是直接回待机 ——
+       翻完都没对上，说明这个人不在库里，用户此刻正需要一句开场白。 */
+    if (this._mode === 'nearby') {
+      const next = this._index + 1;
+      if (next >= list.length) {
+        this.showBlank();
+        return;
+      }
+      this.showNearbyAt(next);
+      return;
+    }
+
+    if (list.length > 1 && phase === 'result') {
       const next = (this._index + 1) % list.length;
       this._index = next;
       const item = list[next];
@@ -197,18 +298,23 @@ export default {
       return;
     }
 
-    setTimeout(function () {
-      self._results = [];
-      self._person = null;
-      self._fallbackLines = null;
-      self.setData({ state: standby() });
-    }, 500);
+    setTimeout(function () { self.reset(); }, 500);
+  },
+
+  reset() {
+    this._results = [];
+    this._index = 0;
+    this._person = null;
+    this._fallbackLines = null;
+    this._nearby = null;
+    this._mode = '';
+    this.setData({ state: standby() });
   }
 };
 </script>
 
 <page>
-  <view class="screen">
+  <view class="screen" bindtap="onTap">
     <view class="top">
       <text class="mark">档案眼 / ARCHIVE</text>
       <text class="code">{{state.code}}</text>
@@ -220,7 +326,7 @@ export default {
       <text class="line l3">{{state.lines[2]}}</text>
       <text class="line l4">{{state.lines[3]}}</text>
     </view>
-    <view class="footer" bindtap="onTap">
+    <view class="footer">
       <text class="dot">{{state.footer}}</text>
       <text class="time">{{state.time}}</text>
     </view>

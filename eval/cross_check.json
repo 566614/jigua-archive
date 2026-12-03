@@ -2,6 +2,296 @@
   "total": 30,
   "top1": 30,
   "top3": 30,
+  "nearby": [
+    {
+      "city": "",
+      "js": [
+        {
+          "id": "p027",
+          "score": 75,
+          "days": 4
+        },
+        {
+          "id": "p028",
+          "score": 70,
+          "days": 21
+        },
+        {
+          "id": "p026",
+          "score": 67,
+          "days": 10
+        },
+        {
+          "id": "p023",
+          "score": 61,
+          "days": 8
+        },
+        {
+          "id": "p021",
+          "score": 51,
+          "days": 34
+        }
+      ],
+      "py": [
+        {
+          "id": "p027",
+          "score": 75,
+          "days": 4
+        },
+        {
+          "id": "p028",
+          "score": 70,
+          "days": 21
+        },
+        {
+          "id": "p026",
+          "score": 67,
+          "days": 10
+        },
+        {
+          "id": "p023",
+          "score": 61,
+          "days": 8
+        },
+        {
+          "id": "p021",
+          "score": 51,
+          "days": 34
+        }
+      ],
+      "same": true
+    },
+    {
+      "city": "深圳",
+      "js": [
+        {
+          "id": "p027",
+          "score": 75,
+          "days": 4
+        },
+        {
+          "id": "p026",
+          "score": 67,
+          "days": 10
+        },
+        {
+          "id": "p011",
+          "score": 48,
+          "days": 12
+        },
+        {
+          "id": "p017",
+          "score": 48,
+          "days": 27
+        },
+        {
+          "id": "p016",
+          "score": 47,
+          "days": 27
+        }
+      ],
+      "py": [
+        {
+          "id": "p027",
+          "score": 75,
+          "days": 4
+        },
+        {
+          "id": "p026",
+          "score": 67,
+          "days": 10
+        },
+        {
+          "id": "p011",
+          "score": 48,
+          "days": 12
+        },
+        {
+          "id": "p017",
+          "score": 48,
+          "days": 27
+        },
+        {
+          "id": "p016",
+          "score": 47,
+          "days": 27
+        }
+      ],
+      "same": true
+    },
+    {
+      "city": "成都",
+      "js": [
+        {
+          "id": "p023",
+          "score": 61,
+          "days": 8
+        },
+        {
+          "id": "p021",
+          "score": 51,
+          "days": 34
+        },
+        {
+          "id": "p010",
+          "score": 6,
+          "days": 211
+        }
+      ],
+      "py": [
+        {
+          "id": "p023",
+          "score": 61,
+          "days": 8
+        },
+        {
+          "id": "p021",
+          "score": 51,
+          "days": 34
+        },
+        {
+          "id": "p010",
+          "score": 6,
+          "days": 211
+        }
+      ],
+      "same": true
+    },
+    {
+      "city": "上海",
+      "js": [
+        {
+          "id": "p028",
+          "score": 70,
+          "days": 21
+        },
+        {
+          "id": "p014",
+          "score": 34,
+          "days": 55
+        },
+        {
+          "id": "p018",
+          "score": 27,
+          "days": 6
+        },
+        {
+          "id": "p006",
+          "score": 7,
+          "days": -1
+        }
+      ],
+      "py": [
+        {
+          "id": "p028",
+          "score": 70,
+          "days": 21
+        },
+        {
+          "id": "p014",
+          "score": 34,
+          "days": 55
+        },
+        {
+          "id": "p018",
+          "score": 27,
+          "days": 6
+        },
+        {
+          "id": "p006",
+          "score": 7,
+          "days": -1
+        }
+      ],
+      "same": true
+    },
+    {
+      "city": "北京",
+      "js": [
+        {
+          "id": "p012",
+          "score": 30,
+          "days": 97
+        },
+        {
+          "id": "p003",
+          "score": 24,
+          "days": 112
+        },
+        {
+          "id": "p009",
+          "score": 10,
+          "days": 181
+        },
+        {
+          "id": "p019",
+          "score": 9,
+          "days": 74
+        }
+      ],
+      "py": [
+        {
+          "id": "p012",
+          "score": 30,
+          "days": 97
+        },
+        {
+          "id": "p003",
+          "score": 24,
+          "days": 112
+        },
+        {
+          "id": "p009",
+          "score": 10,
+          "days": 181
+        },
+        {
+          "id": "p019",
+          "score": 9,
+          "days": 74
+        }
+      ],
+      "same": true
+    },
+    {
+      "city": "长沙",
+      "js": [
+        {
+          "id": "p007",
+          "score": 38,
+          "days": 3
+        },
+        {
+          "id": "p008",
+          "score": 38,
+          "days": 6
+        },
+        {
+          "id": "p001",
+          "score": 24,
+          "days": 111
+        }
+      ],
+      "py": [
+        {
+          "id": "p007",
+          "score": 38,
+          "days": 3
+        },
+        {
+          "id": "p008",
+          "score": 38,
+          "days": 6
+        },
+        {
+          "id": "p001",
+          "score": 24,
+          "days": 111
+        }
+      ],
+      "same": true
+    }
+  ],
   "rows": [
     {
       "id": "q01",

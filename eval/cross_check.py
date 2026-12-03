@@ -23,7 +23,7 @@ import search_engine as engine  # noqa: E402
 
 NODE_DUMP = r"""
 import fs from 'node:fs';
-import { search, recall } from './aiui/lib/retrieval.js';
+import { search, recall, nearby } from './aiui/lib/retrieval.js';
 const gold = JSON.parse(fs.readFileSync('./eval/gold.json', 'utf8'));
 const out = {};
 for (const item of gold.queries) {
@@ -34,6 +34,11 @@ for (const item of gold.queries) {
     const r = search(item.text, { topN: 5 });
     out[item.id] = { ids: r.matches.map(m => m.id), confident: r.confident };
   }
+}
+out.__nearby = {};
+for (const c of ['', '深圳', '成都', '上海', '北京', '长沙']) {
+  const r = nearby({ city: c, topN: 5 });
+  out.__nearby[c || '_'] = r.items.map(it => ({ id: it.person.id, score: it.score, days: it.days }));
 }
 process.stdout.write(JSON.stringify(out));
 """
@@ -115,12 +120,33 @@ def main() -> int:
     print("  top3 一致      %d/%d" % (same_top3, total))
     print("  置信度一致     %d/%d" % (sum(1 for r in rows if r["conf"]), total))
 
+    print("\n=== 临场候选 nearby 一致性 ===")
+    nb_rows = []
+    nb_bad = 0
+    for key, js_items in (js.get("__nearby") or {}).items():
+        city = "" if key == "_" else key
+        py = engine.nearby(city=city, top_n=5)
+        py_items = [{"id": it["person"]["id"], "score": it["score"], "days": it["days"]}
+                    for it in py["items"]]
+        same = py_items == js_items
+        if not same:
+            nb_bad += 1
+        print("  %s %-4s js=%s py=%s" % (
+            "OK  " if same else "DIFF",
+            city or "全国",
+            ",".join("%s(%s)" % (i["id"], i["score"]) for i in js_items) or "-",
+            ",".join("%s(%s)" % (i["id"], i["score"]) for i in py_items) or "-"))
+        nb_rows.append({"city": city, "js": js_items, "py": py_items, "same": same})
+
+    print("  nearby 一致      %d/%d" % (len(nb_rows) - nb_bad, len(nb_rows)))
+
     out = BASE / "eval" / "cross_check.json"
-    out.write_text(json.dumps({"total": total, "top1": same_top1, "top3": same_top3, "rows": rows},
+    out.write_text(json.dumps({"total": total, "top1": same_top1, "top3": same_top3,
+                               "nearby": nb_rows, "rows": rows},
                               ensure_ascii=False, indent=2), encoding="utf-8")
     print("  明细已写入 eval/cross_check.json")
 
-    return 0 if bad == 0 else 1
+    return 0 if (bad == 0 and nb_bad == 0) else 1
 
 
 if __name__ == "__main__":

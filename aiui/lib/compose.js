@@ -139,6 +139,83 @@ export function missLines(notice, fallbackName) {
   ];
 }
 
+/* ------------------------------------------------------------------ *
+ * 临场认人（用户认不出眼前这个人）
+ *
+ * 设计前提：这种场合下最危险的动作是「叫名字」。叫错比不叫更尴尬，
+ * 而且 HUD 上打全名万一被对方瞥见，等于当场承认「我在查你」。
+ *
+ * 所以这里给的不是人名，是「一句问不露馅的话」：
+ * 句子本身不含任何具体事实，但能逼对方自己把信息补出来。
+ *   「最近还在原来那边忙吗？」→ 在 = 确认；换工作了 = 他会主动说换到哪
+ * 两种回答你都不吃亏，这是这个功能真正的解法。
+ * ------------------------------------------------------------------ */
+
+/* 记忆锚点：让人一眼能核对「是不是他」。
+   名字容易被误认，但「上次 8-14 · 高中同学」这种组合能立刻确认或排除。 */
+export function anchorLine(person) {
+  const p = person || {};
+  const raw = String(p.lastContact || '').trim();
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw);
+  const when = m ? Number(m[2]) + '-' + Number(m[3]) : '未记录';
+  const rel = relBrief(p.howMet);
+  return '上次 ' + when + (rel ? ' · ' + rel : '');
+}
+
+/* 安全开场白：按关系类型给不同句式，共同点是「不含姓名、不含具体事实」。
+   家人可以直接一点；越疏远越要留退路。 */
+export function safetyOpener(person) {
+  const p = person || {};
+  const how = String(p.howMet || '');
+
+  if (how.indexOf('家人') >= 0 || how.indexOf('亲戚') >= 0) return '最近还好吧，家里都挺顺的？';
+  if (how.indexOf('同学') >= 0) return '好久没见，你现在在哪儿呢？';
+  if (how.indexOf('工作') >= 0 || how.indexOf('同组') >= 0 || how.indexOf('同事') >= 0) {
+    return '最近还在原来那边忙吗？';
+  }
+  if (how.indexOf('黑客松') >= 0 || how.indexOf('项目') >= 0 || how.indexOf('活动') >= 0 || how.indexOf('合作') >= 0) {
+    return '上次那事儿之后就没联系，后来还顺吗？';
+  }
+  if (how.indexOf('私信') >= 0 || how.indexOf('小红') >= 0 || how.indexOf('群') >= 0 || how.indexOf('评论') >= 0) {
+    return '好久没聊了，最近在忙什么？';
+  }
+  if (how.indexOf('店') >= 0 || how.indexOf('摊') >= 0 || how.indexOf('同一层') >= 0) {
+    return '哎，最近还忙吗？';
+  }
+  return '哎，好久不见，最近怎么样？';
+}
+
+/* 场景候选 → 四行临场卡。
+   第三行分两种情况：关系近的人叫名字风险低，直接给「在意什么」（最好聊的切入点）；
+   关系远的人一律提醒「先别叫名字」。 */
+export function nearbyLines(entry) {
+  const p = (entry && entry.person) || entry;
+  if (!p) return blankLines();
+
+  const near = p.circle === 'zhijiao' || p.circle === 'core';
+  const care = careBrief(p, 12);
+
+  return [
+    '01 ' + cut(p.name + ' · ' + circleText(p.circle) + ' · ' + (p.city || '城市未记录'), MAX_LINE),
+    '02 ' + cut(anchorLine(p), MAX_LINE),
+    near && care
+      ? '03 ' + cut('在意 ' + care + (p.skill ? '｜' + p.skill : ''), MAX_LINE)
+      : '03 先别叫名字，问下面这句',
+    '04 ' + cut(safetyOpener(p), MAX_LINE)
+  ];
+}
+
+/* 库里根本没有这个人 —— 这时候「换个说法试试」毫无用处，现场没法重来。
+   必须给一句放之四海皆准、且不会暴露「我不记得你」的救场话。 */
+export function blankLines() {
+  return [
+    '01 没查到这个人 · 别慌',
+    '02 先别叫名字',
+    '03 哎，好久不见，最近还好吗？',
+    '04 等 TA 说近况，再对号'
+  ];
+}
+
 /* 档案编号：RF-{序号} / {年份}，科幻档案感来自这里 */
 export function archiveCode(person) {
   if (!person || !person.id) return 'RF-000 / 2026';

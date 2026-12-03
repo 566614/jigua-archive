@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -461,6 +462,140 @@ def recall(query: str) -> dict[str, Any]:
         "candidates": [
             {"name": s["person"]["name"], "score": round(s["score"], 2)}
             for s in scored[:3] if s["score"] >= 0.4
+        ],
+    }
+
+
+SITUATIONAL_WORDS = [
+    "这人", "这位", "这个人", "那位", "那个", "对面", "旁边", "眼前", "面前",
+    "刚才那", "刚那", "站在我", "走过来", "跟我打招呼", "我认识吗", "这人是谁",
+]
+BLANK_WORDS = [
+    "不记得", "想不起来", "脸熟", "眼熟", "好像见过", "忘了叫啥", "叫不上名字",
+    "记不清", "认不出", "记不住",
+]
+
+RECOGNITION = {"zhijiao": 0.55, "core": 0.75, "acquaint": 1.0, "known": 1.05, "weak": 1.1}
+
+
+def is_situational(text: str) -> bool:
+    """与 JS 侧 isSituational 同一套判断。"""
+    raw = str(text or "").strip()
+    if not raw:
+        return False
+    if any(w in raw for w in BLANK_WORDS):
+        return True
+    if not any(w in raw for w in SITUATIONAL_WORDS):
+        return False
+    if extract_city(raw)["cities"]:
+        return False
+    if extract_concepts(raw):
+        return False
+    return True
+
+
+def days_since(date_str: str) -> int:
+    """距今天数。用 date 对象直接相减，不依赖字符串解析的时区行为。"""
+    m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})$", str(date_str or "").strip())
+    if not m:
+        return -1
+    try:
+        then = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return -1
+    diff = (date.today() - then).days
+    return 0 if diff < 0 else diff
+
+
+def _meet_weight(how_met: str) -> float:
+    how = str(how_met or "")
+    if not how:
+        return 0.6
+    if "现在工作" in how:
+        return 1.2
+    if "同组" in how or "同事" in how:
+        return 1.0
+    if "同一层" in how or "楼下" in how or "店" in how or "摊" in how:
+        return 1.1
+    if "同学" in how:
+        return 0.9
+    if "活动" in how or "项目" in how or "黑客松" in how or "选修课" in how:
+        return 0.9
+    if "家人" in how or "表哥" in how or "亲戚" in how:
+        return 0.8
+    if "老师" in how or "课程" in how:
+        return 0.7
+    if any(w in how for w in ("私信", "评论", "小红", "群", "网上", "互联网")):
+        return 0.35
+    return 0.6
+
+
+def _safety_opener(person: dict[str, Any]) -> str:
+    """不露馅的开场白：不含姓名、不含具体事实，但能逼对方自己补信息。
+    与 JS 侧 safetyOpener 同一套分支。"""
+    how = str(person.get("howMet") or "")
+    if "家人" in how or "亲戚" in how:
+        return "最近还好吧，家里都挺顺的？"
+    if "同学" in how:
+        return "好久没见，你现在在哪儿呢？"
+    if "工作" in how or "同组" in how or "同事" in how:
+        return "最近还在原来那边忙吗？"
+    if any(w in how for w in ("黑客松", "项目", "活动", "合作")):
+        return "上次那事儿之后就没联系，后来还顺吗？"
+    if any(w in how for w in ("私信", "小红", "群", "评论")):
+        return "好久没聊了，最近在忙什么？"
+    if any(w in how for w in ("店", "摊", "同一层")):
+        return "哎，最近还忙吗？"
+    return "哎，好久不见，最近怎么样？"
+
+
+def nearby(city: str = "", top_n: int = 3) -> dict[str, Any]:
+    """场景候选：P(最近联系) × P(能偶遇) × P(认不出)，与 JS 侧 nearby 完全一致。"""
+    city = str(city or "").strip()
+    rows: list[dict[str, Any]] = []
+
+    for person in PEOPLE:
+        if city and city not in str(person.get("city") or ""):
+            continue
+
+        days = days_since(person.get("lastContact", ""))
+        if days < 0:
+            fresh = 0
+        elif days <= 7:
+            fresh = 50
+        elif days <= 30:
+            fresh = 40
+        elif days <= 60:
+            fresh = 25
+        elif days <= 120:
+            fresh = 12
+        else:
+            fresh = 4
+
+        warm = (_warmth(person) / 100) * 30
+        complete = (4 if person.get("city") else 0) + (4 if person.get("howMet") else 0)
+        unknown = RECOGNITION.get(str(person.get("circle") or ""), 1.0)
+        meet = _meet_weight(person.get("howMet", ""))
+
+        # JS 的 Math.round 是四舍五入（.5 进一），Python round 是银行家舍入，必须手写才一致
+        score = int(math.floor((fresh + warm + complete) * unknown * meet + 0.5))
+
+        rows.append({"person": person, "days": days, "score": score})
+
+    rows.sort(key=lambda r: (-r["score"], -int(r["person"].get("warmth") or 0), str(r["person"]["id"])))
+
+    return {
+        "kind": "nearby",
+        "city": city,
+        "pool": len(rows),
+        "items": [
+            {
+                "person": build_profile(r["person"], r["score"]),
+                "days": r["days"],
+                "score": r["score"],
+                "safety": _safety_opener(r["person"]),
+            }
+            for r in rows[:top_n]
         ],
     }
 
