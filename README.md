@@ -114,13 +114,13 @@ python server/api.py
 
 ## 导入 AIUI Studio
 
-官方支持从 GitHub 导入，填三项：
+**走本地导入**（仓库是私有的，GitHub 导入平台读不到）：
 
-| 字段 | 值 |
-| --- | --- |
-| 仓库 | `https://github.com/566614/jigua-archive` |
-| 分支 | `main` |
-| 目录 | `aiui`（含 `app.json` 的那一层） |
+1. `https://aiui.rokid.com/` → 新建智能体 → 选「本地导入」
+2. 目录选 `C:\Users\Lenovo\Desktop\jigua-archive\aiui`（这一层能看到 `app.json`）
+3. 或直接上传 `dist/jigua-archive-aiui.zip`
+
+详细步骤、真机打包、现场常见坑见 `docs/AIUI本地导入与真机验证.md`。
 
 导入后说两句验：
 

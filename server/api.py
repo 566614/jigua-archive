@@ -20,6 +20,7 @@ api.py — 档案眼后端服务（Python 标准库，零第三方依赖）。
 from __future__ import annotations
 
 import json
+import os
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -58,6 +59,8 @@ CONSOLE_HTML = """<!doctype html>
   .s { float:right; font-size:13px; opacity:.85; }
   .m { font-size:12px; opacity:.7; margin-top:5px; line-height:1.7; }
   .notice { font-size:12px; color:#FFD479; margin:10px 0 16px; line-height:1.7; }
+  .lead { font-size:13px; opacity:.7; line-height:1.9; margin:0 0 18px; }
+  .lead b { color:#A8FFD0; font-weight:normal; }
   .meta { font-size:11px; opacity:.45; margin-top:26px; line-height:1.8; }
   code { color:#A8FFD0; }
 </style>
@@ -66,6 +69,7 @@ CONSOLE_HTML = """<!doctype html>
 <div class="wrap">
   <div class="bar"><span>档案眼 / ARCHIVE CONSOLE</span><span id="ver">RF-000 / 2026</span></div>
   <div class="hr"></div>
+  <p class="lead">说一句话，从 28 份档案里按<b>城市 / 能力 / 关系温度</b>排出人选，并给一句能直接发出去的开口话术。跑的是眼镜端同一套检索引擎，这里只是浏览器镜像。</p>
   <form id="f">
     <input id="q" placeholder="去深圳找个会前端开发的朋友" autocomplete="off" autofocus>
     <button>检索</button>
@@ -205,8 +209,15 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> int:
+    # 云平台通过 PORT 注入端口、并要求绑 0.0.0.0；本地没这个变量时只绑回环地址更安全
+    host = os.environ.get("HOST") or ("0.0.0.0" if os.environ.get("PORT") else "127.0.0.1")
     port = DEFAULT_PORT
-    if len(sys.argv) > 1:
+    if os.environ.get("PORT"):
+        try:
+            port = int(os.environ["PORT"])
+        except ValueError:
+            pass
+    elif len(sys.argv) > 1:
         try:
             port = int(sys.argv[1])
         except ValueError:
@@ -219,12 +230,12 @@ def main() -> int:
 
     engine_stats = engine.STATS
     print("档案眼后端已启动")
-    print("  控制台  http://127.0.0.1:%d/" % port)
-    print("  健康检查 http://127.0.0.1:%d/health" % port)
+    print("  监听    http://%s:%d/" % (host, port))
+    print("  控制台  http://%s:%d/" % (host, port))
     print("  知识库  %d 人 / %d 分片 / 词典 %d 条" % (
         engine_stats["people"], engine_stats["chunks"], engine_stats["entries"]))
 
-    httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    httpd = ThreadingHTTPServer((host, port), Handler)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
