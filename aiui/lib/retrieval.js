@@ -21,7 +21,7 @@ import { LEXICON } from './lexicon.js';
 const K1 = 1.2;
 const B = 0.75;
 const FIELD_WEIGHT = LEXICON.fieldWeight || { identity: 1, cares: 0.9, relation: 0.55 };
-const W = LEXICON.weights || { bm25Max: 40, city: 20, concept: 25, warmth: 10, circle: 5 };
+const W = LEXICON.weights || { bm25Max: 35, city: 18, concept: 32, warmth: 10, circle: 5 };
 const CIRCLE_WEIGHT = LEXICON.circleWeight || {};
 const CIRCLE_CN = LEXICON.circleCN || {};
 const CONCEPTS = LEXICON.concepts || {};
@@ -198,7 +198,14 @@ export function isSituational(text) {
 export function daysSince(dateStr) {
   const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(dateStr || '').trim());
   if (!m) return -1;
-  const then = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const day = Number(m[3]);
+  const then = Date.UTC(y, mo - 1, day);
+  // Date.UTC 会把 2-30 归一化成 3-2、13-01 归一化成明年 1 月。
+  // 必须回验，否则和 Python 的 datetime.date 行为分叉（实测差 277 天）。
+  const dt = new Date(then);
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== day) return -1;
   const d = new Date();
   const now = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
   const diff = Math.round((now - then) / 86400000);
@@ -242,7 +249,7 @@ function meetWeight(howMet) {
 export function nearby(options) {
   const opts = options || {};
   const city = String(opts.city || '').trim();
-  const topN = opts.topN || 3;
+  const topN = Math.max(0, Math.min(Number(opts.topN) || 3, 100));
   const rows = [];
 
   for (let i = 0; i < PEOPLE.length; i += 1) {

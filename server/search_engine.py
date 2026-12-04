@@ -149,7 +149,11 @@ def classify(text: str) -> str:
     if has_recall and not has_find:
         return "recall"
     if has_find and has_recall:
-        return "find" if len(raw) > 10 else "recall"
+        # JS 的 raw.length 按 UTF-16 码元计数，Python len() 按 Unicode 码点。
+        # 含 emoji 的口语会因此走不同意图分支（实测「找查😀一二三四五六七」），
+        # 这里显式换算成 UTF-16 长度，端侧是权威实现。
+        utf16_units = len(raw.encode('utf-16-le', 'surrogatepass')) // 2
+        return "find" if utf16_units > 10 else "recall"
     return "unknown"
 
 
@@ -285,7 +289,9 @@ def search(query: str, top_n: int = 10) -> dict[str, Any]:
             "skill": person.get("skill") or "",
             "circle": CIRCLE_CN.get(person.get("circle"), person.get("circle") or "未分组"),
             "warmth": warmth,
-            "score": int(max(0, min(100, round(total)))),
+            # JS Math.round 是四舍五入（.5 进一），Python round 是银行家舍入。
+            # nearby 里已修过，这里必须同步，否则 total 落在 x.5 时两端分数差 1。
+            "score": int(max(0, min(100, math.floor(total + 0.5)))),
             "detail": {
                 "bm25": round(bm_norm, 1),
                 "city": city_score,
@@ -552,6 +558,7 @@ def _safety_opener(person: dict[str, Any]) -> str:
 def nearby(city: str = "", top_n: int = 3) -> dict[str, Any]:
     """场景候选：P(最近联系) × P(能偶遇) × P(认不出)，与 JS 侧 nearby 完全一致。"""
     city = str(city or "").strip()
+    top_n = max(0, min(int(top_n or 3), 100))
     rows: list[dict[str, Any]] = []
 
     for person in PEOPLE:

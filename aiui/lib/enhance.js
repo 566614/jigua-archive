@@ -13,7 +13,7 @@
  */
 
 import { LanguageModel } from 'language-model';
-import { careBrief, relBrief, cut } from './compose.js';
+import { careBrief, relBrief } from './compose.js';
 
 const PROBE_TIMEOUT_MS = 3000;
 const GENERATE_TIMEOUT_MS = 6000;
@@ -24,7 +24,8 @@ const SYSTEM_PROMPT = [
   '1. 只能使用我给的事实，禁止补充、推测、编造任何经历、数字、承诺或称呼。',
   '2. 输出一句中文，不超过 45 字，不要引号，不要解释，不要分行。',
   '3. 语气自然、口语、不油腻，像真人微信里发的第一句。',
-  '4. 如果资料不足以写出个性化的话，就输出通用的一句问候。'
+  '4. 不要叫名字，不要出现姓名或称呼，因为佩戴者现场未必认得出对方。',
+  '5. 如果资料不足以写出个性化的话，就输出通用的一句问候。'
 ].join('\n');
 
 function withTimeout(promise, ms, tag) {
@@ -49,19 +50,19 @@ function withTimeout(promise, ms, tag) {
   });
 }
 
+/* 只发送生成开场白必需的最小字段。
+   刻意不发：name（产品主张「不叫名字」，模型层就不该拿到名字）、
+   lastContact / note / resources（自由文本备注，既敏感又对写开场白无用）。
+   这样即使模型被提示注入，也没有可泄露的原始档案字段。 */
 function buildEvidence(person) {
   const p = person || {};
   const rows = [];
-  if (p.name) rows.push('姓名：' + p.name);
   if (p.city) rows.push('城市：' + p.city);
   if (p.skill) rows.push('专长：' + p.skill);
   const rel = relBrief(p.howMet);
   if (rel) rows.push('关系来源：' + rel);
-  if (p.lastContact) rows.push('最近联系：' + p.lastContact);
   const care = careBrief(p, 30);
   if (care) rows.push('他在意：' + care);
-  if (p.resources) rows.push('可提供资源：' + cut(p.resources, 40));
-  if (p.note) rows.push('备注：' + cut(p.note, 40));
   return rows.join('\n');
 }
 

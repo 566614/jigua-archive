@@ -246,7 +246,23 @@ export default {
   /* 真机手势门控：单击要延迟确认，避免与系统补发的 Enter 撞车。
      已核实时序：RG-glasses2（Android 14）约 470ms、《言值》机型（Android 12）约 550-600ms。
      取 650ms 才能同时盖住两台机型；取 500 会在 Android 12 上双触发、跳掉一位候选。 */
-  onTap() {
+  onTap() { this._tap(); },
+
+  /* 镜腿按键的官方事件路径。events.md:105-114 明确：
+     「Some host integrations report it through onKeyDown or onKeyUp…
+       The event.code mapping and default key actions for this device remain unverified.」
+     所以这里对 GlobalHook / Enter 都响应，并与 bindtap 共用同一个 lastTap 门控 ——
+     这样即使宿主同时派发 tap 和 key，650ms 内的第二次也会被吞掉，不会跳两位。 */
+  onKeyDown(event) {
+    const code = String((event && event.code) || '');
+    if (code !== 'GlobalHook' && code !== 'Enter') return;
+    if (event && event.preventDefault) {
+      try { event.preventDefault(); } catch (error) { /* ignore */ }
+    }
+    this._tap();
+  },
+
+  _tap() {
     const now = Date.now();
     if (now - this.data.lastTap < 650) return;
     this.data.lastTap = now;
@@ -254,6 +270,11 @@ export default {
     const self = this;
     const list = this._results || [];
     const phase = this.data.state.phase;
+
+    // 正在等大模型时轻触必须忽略：此时 _results 常为空，落到下面的分支会
+    // 直接 reset 回待机，把已经发出去的生成结果丢掉。最坏等待约 12 秒，
+    // 用户很容易在这期间误触。要取消就明确说「取消」，这里只做门控。
+    if (phase === 'enhancing') return;
 
     /* 待机态轻触镜腿 = 调出「最近可能遇到的人」。
        这是本应用对「见到人想不起是谁」的唯一低门槛入口：

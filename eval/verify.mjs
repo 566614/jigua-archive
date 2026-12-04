@@ -62,6 +62,12 @@ check('schema required 含 text', !!(defJson && defJson.schema && defJson.schema
 check('onTap 只绑定一次（避免冒泡双触发）', (inkRaw.match(/bindtap="onTap"/g) || []).length === 1,
   String((inkRaw.match(/bindtap="onTap"/g) || []).length));
 check('onTap 挂在整屏而非 24px 底条', /<view class="screen" bindtap="onTap">/.test(inkRaw));
+// 官方 events.md 说镜腿触摸可能只经 onKeyDown/GlobalHook 上报，且映射未验证。
+// 只靠 bindtap 是单点失败，必须有备用路径且共用同一个 lastTap 门控。
+check('有 onKeyDown 备用手势路径', /onKeyDown\s*\(/.test(setupRaw));
+check('onKeyDown 同时接 GlobalHook 与 Enter', /GlobalHook/.test(setupRaw) && /'Enter'/.test(setupRaw));
+check('两条手势路径共用同一个 _tap 门控',
+  /onTap\(\)\s*\{\s*this\._tap\(\);\s*\}/.test(setupRaw) && /this\._tap\(\);/.test(setupRaw));
 
 console.log('\n=== 2. 语法校验 ===');
 const stubbed = setupRaw.replace(
