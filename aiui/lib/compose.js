@@ -11,6 +11,17 @@
 const MAX_LINE = 22;
 
 import { LEXICON } from './lexicon.js';
+import { META } from './kb.js';
+
+/* 年份从知识库构建日期取，不硬编码 2026。
+   知识库是哪年建的，档案编号就标哪年，跨年不会变成「过期编号」。 */
+const ARCHIVE_YEAR = String(META && META.built || '').slice(0, 4) || String(new Date().getFullYear());
+
+export function emptyCode() { return 'RF-000 / ' + ARCHIVE_YEAR; }
+export function codeFor(id) {
+  const digits = String(id || '').replace(/[^0-9]/g, '');
+  return 'RF-' + (digits || '000') + ' / ' + ARCHIVE_YEAR;
+}
 
 const CIRCLE_CN = LEXICON.circleCN || {};
 
@@ -218,7 +229,6 @@ export function blankLines() {
 
 /* 档案编号：RF-{序号} / {年份}，科幻档案感来自这里 */
 export function archiveCode(person) {
-  if (!person || !person.id) return 'RF-000 / 2026';
-  const digits = String(person.id).replace(/[^0-9]/g, '');
-  return 'RF-' + (digits || '000') + ' / 2026';
+  if (!person || !person.id) return emptyCode();
+  return codeFor(person.id);
 }

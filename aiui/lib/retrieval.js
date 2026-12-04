@@ -114,7 +114,9 @@ function idf(token) {
 }
 
 function bm25Scores(queryTokens) {
-  const scores = new Float64Array(CHUNKS.length);
+  // 不用 Float64Array：AIUI 的 QuickJS 是裁剪版，typed array 未必可用，
+  // 而这里只有 84 个分片，普通数组的性能差异可以忽略。
+  const scores = new Array(CHUNKS.length).fill(0);
   const counted = Object.create(null);
   for (let q = 0; q < queryTokens.length; q += 1) {
     const token = queryTokens[q];
@@ -273,14 +275,17 @@ export function nearby(options) {
     rows.push({
       person: person,
       days: days,
+      warmth: warmthOf(person), // tie-break 必须用 clamp 后的值，与打分同源
       score: Math.round((fresh + warm + complete) * unknown * meet)
     });
   }
 
   rows.sort(function (a, b) {
     if (b.score !== a.score) return b.score - a.score;
-    if (b.person.warmth !== a.person.warmth) return b.person.warmth - a.person.warmth;
-    return String(a.person.id) < String(b.person.id) ? -1 : 1;
+    if (b.warmth !== a.warmth) return b.warmth - a.warmth;
+    const aid = String(a.person.id);
+    const bid = String(b.person.id);
+    return aid < bid ? -1 : aid > bid ? 1 : 0; // 相等必须返回 0，比较器要对称
   });
 
   return {
@@ -477,7 +482,8 @@ export function search(query, options) {
   results.sort(function (a, b) {
     if (b.score !== a.score) return b.score - a.score;
     if (b.warmth !== a.warmth) return b.warmth - a.warmth;
-    return a.name < b.name ? -1 : 1;
+    // 同名时要返回 0。原来返回 1 会让比较器不对称，排序结果依赖引擎实现。
+    return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
   });
 
   const matchedCity = cityInfo.cities.length

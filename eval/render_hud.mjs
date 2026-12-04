@@ -46,7 +46,7 @@ function run(text, taps) {
   page.onLoad({ text: text });
   // taps 用来模拟镜腿轻触；每次先把 lastTap 归零绕过 650ms 防抖
   for (let i = 0; i < (taps || 0); i += 1) {
-    page.data.lastTap = 0;
+    page._lastTap = 0;
     page.onTap();
   }
   return page.data.state;

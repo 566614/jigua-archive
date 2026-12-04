@@ -20,7 +20,7 @@
 
 <script setup>
 import { search, recall, classify, nearby, isSituational } from '../../lib/retrieval.js';
-import { profileLines, findLines, missLines, archiveCode, openerShort, invitationFull, cut, nearbyLines, blankLines } from '../../lib/compose.js';
+import { profileLines, findLines, missLines, archiveCode, emptyCode, codeFor, openerShort, invitationFull, cut, nearbyLines, blankLines } from '../../lib/compose.js';
 import { enhanceOpener } from '../../lib/enhance.js';
 
 const ENHANCE_WORDS = ['展开', '写句话', '帮我说', '怎么说', '写一句', '生成话术'];
@@ -40,7 +40,7 @@ function containsAny(text, words) {
 function standby() {
   return {
     phase: 'standby',
-    code: 'RF-000 / 2026',
+    code: emptyCode(),
     lines: ['ARCHIVE // STANDBY', STANDBY_HINT, STANDBY_HINT_TAP, ''],
     footer: '● 待机中 · 可轻触',
     time: nowTime()
@@ -53,8 +53,7 @@ function stateOf(phase, code, lines, footer) {
 
 export default {
   data: {
-    state: standby(),
-    lastTap: 0
+    state: standby()
   },
 
   onLoad(query) {
@@ -65,6 +64,7 @@ export default {
     this._fallbackLines = null;
     this._nearby = null;
     this._mode = '';
+    this._lastTap = 0; // 手势门控是过程状态，不进渲染 data
     this.handle(String(input.text || ''));
   },
 
@@ -128,7 +128,7 @@ export default {
     this._results = [];
     this._mode = '';
     this.setData({
-      state: stateOf('miss', 'RF-000 / 2026', missOut, '● 未命中 · 可轻触')
+      state: stateOf('miss', emptyCode(), missOut, '● 未命中 · 可轻触')
     });
   },
 
@@ -145,7 +145,7 @@ export default {
       this._results = [];
       this._mode = '';
       this.setData({
-        state: stateOf('miss', 'RF-000 / 2026', missLines(result.notice, nearest), '● 未命中')
+        state: stateOf('miss', emptyCode(), missLines(result.notice, nearest), '● 未命中')
       });
       return;
     }
@@ -157,7 +157,7 @@ export default {
     }
     this._fallbackLines = lines;
     this.setData({
-      state: stateOf('result', 'RF-' + String(top.id).replace(/[^0-9]/g, '') + ' / 2026', lines, '● ACCESS GRANTED')
+      state: stateOf('result', codeFor(top.id), lines, '● ACCESS GRANTED')
     });
   },
 
@@ -175,7 +175,7 @@ export default {
       this._person = null;
       this._fallbackLines = blankLines();
       this.setData({
-        state: stateOf('blank', 'RF-000 / 2026', this._fallbackLines, '● 没查到 · 别叫名字')
+        state: stateOf('blank', emptyCode(), this._fallbackLines, '● 没查到 · 别叫名字')
       });
       return;
     }
@@ -190,7 +190,7 @@ export default {
     this._person = null;
     this._fallbackLines = blankLines();
     this.setData({
-      state: stateOf('blank', 'RF-000 / 2026', this._fallbackLines, '● 都没对上 · 用这句')
+      state: stateOf('blank', emptyCode(), this._fallbackLines, '● 都没对上 · 用这句')
     });
   },
 
@@ -264,8 +264,8 @@ export default {
 
   _tap() {
     const now = Date.now();
-    if (now - this.data.lastTap < 650) return;
-    this.data.lastTap = now;
+    if (now - (this._lastTap || 0) < 650) return;
+    this._lastTap = now;
 
     const self = this;
     const list = this._results || [];
@@ -314,15 +314,30 @@ export default {
       const lines = findLines(item, list.slice(next + 1).concat(list.slice(0, next)));
       this._fallbackLines = lines;
       this.setData({
-        state: stateOf('result', 'RF-' + String(item.id).replace(/[^0-9]/g, '') + ' / 2026', lines, '● 第 ' + (next + 1) + '/' + list.length + ' 位')
+        state: stateOf('result', codeFor(item.id), lines, '● 第 ' + (next + 1) + '/' + list.length + ' 位')
       });
       return;
     }
 
-    setTimeout(function () { self.reset(); }, 500);
+    // 存句柄：onUnload 时必须清掉，否则页面关闭后 500ms 还会执行一次 setData
+    this._resetTimer = setTimeout(function () {
+      self._resetTimer = null;
+      self.reset();
+    }, 500);
+  },
+
+  onUnload() {
+    if (this._resetTimer) {
+      clearTimeout(this._resetTimer);
+      this._resetTimer = null;
+    }
   },
 
   reset() {
+    if (this._resetTimer) {
+      clearTimeout(this._resetTimer);
+      this._resetTimer = null;
+    }
     this._results = [];
     this._index = 0;
     this._person = null;
@@ -362,7 +377,7 @@ export default {
 .screen {
   width: 100%;
   height: 100%;
-  background: #000000;
+  background-color: #000000;
   color: rgba(64, 255, 94, 0.72);
   font-family: sans-serif;
   display: flex;
@@ -392,7 +407,7 @@ export default {
 /* 结构线：1px，24% 亮度 */
 .rule {
   height: 1px;
-  background: rgba(64, 255, 94, 0.24);
+  background-color: rgba(64, 255, 94, 0.24);
   margin: 8px 0 12px 0;
   flex-shrink: 0;
 }
@@ -455,5 +470,14 @@ export default {
   font-size: 11px;
   line-height: 1.2;
   color: rgba(64, 255, 94, 0.48);
+}
+
+/* events.md:79「Style focus visibly and do not remove all focus indication」。
+   整屏都是可点区，焦点态用底部横线的亮度变化表示，不引入非规范颜色。 */
+.screen:focus {
+  outline: none;
+}
+.screen:focus .footer {
+  border-top-color: #40FF5E;
 }
 </style>

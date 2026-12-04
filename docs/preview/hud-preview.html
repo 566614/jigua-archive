@@ -23,7 +23,7 @@
 .device .screen {
   width: 100%;
   height: 100%;
-  background: #000000;
+  background-color: #000000;
   color: rgba(64, 255, 94, 0.72);
   font-family: sans-serif;
   display: flex;
@@ -53,7 +53,7 @@
 /* 结构线：1px，24% 亮度 */
 .rule {
   height: 1px;
-  background: rgba(64, 255, 94, 0.24);
+  background-color: rgba(64, 255, 94, 0.24);
   margin: 8px 0 12px 0;
   flex-shrink: 0;
 }
@@ -117,17 +117,26 @@
   line-height: 1.2;
   color: rgba(64, 255, 94, 0.48);
 }
+
+/* events.md:79「Style focus visibly and do not remove all focus indication」。
+   整屏都是可点区，焦点态用底部横线的亮度变化表示，不引入非规范颜色。 */
+.screen:focus {
+  outline: none;
+}
+.screen:focus .footer {
+  border-top-color: #40FF5E;
+}
   .device .screen { border:1px solid #333; }
 </style></head><body>
 <h1>档案眼 · 真机尺寸预览</h1>
 <p class="note">画布 480×352 px，安全区内缩 水平 16 / 垂直 12，主绿 #40FF5E。
 下方各帧由 index.ink 的真实样式与真实页面逻辑输出生成，斜纹格代表真实环境（透明区会透出）。</p>
 <div class="grid">
-  <div class="unit"><div class="cap"><span>待机 · standby</span><b>待机中 · 可轻触</b></div><div class="device"><view class="screen"><view class="top"><text class="mark">档案眼 / ARCHIVE</text><text class="code">RF-000 / 2026</text></view><view class="rule"></view><view class="lines"><text class="line l1">ARCHIVE // STANDBY</text><text class="line l2">说需求找人 · 说名字调档</text><text class="line l3">扶一下眼镜 · 看最近遇到谁</text><text class="line l4"></text></view><view class="footer"><text class="dot">● 待机中 · 可轻触</text><text class="time">09:29</text></view></view></div><div class="w">行宽估算(px)：288 / 156 / 196 / 0　可用 448</div></div>
-  <div class="unit"><div class="cap"><span>临场候选 · result</span><b>第 1/5 位 · 点一下换人</b></div><div class="device"><view class="screen"><view class="top"><text class="mark">档案眼 / ARCHIVE</text><text class="code">RF-027 / 2026</text></view><view class="rule"></view><view class="lines"><text class="line l1">01 周砚 · 核心圈 · 深圳</text><text class="line l2">02 上次 11-29 · 现在工作同组</text><text class="line l3">03 在意 聊起附近一家新开的店｜测试/质量保障</text><text class="line l4">04 最近还在原来那边忙吗？</text></view><view class="footer"><text class="dot">● 第 1/5 位 · 点一下换人</text><text class="time">09:29</text></view></view></div><div class="w">行宽估算(px)：256 / 240 / 336 / 196　可用 448</div></div>
-  <div class="unit"><div class="cap"><span>找人命中 · result</span><b>ACCESS GRANTED</b></div><div class="device"><view class="screen"><view class="top"><text class="mark">档案眼 / ARCHIVE</text><text class="code">RF-011 / 2026</text></view><view class="rule"></view><view class="lines"><text class="line l1">01 简宁 · 深圳 · 前端开发（在读）</text><text class="line l2">02 匹配90分 · 深圳/前端开发</text><text class="line l3">03 好久没联系，最近忙啥？</text><text class="line l4">04 另选 谷雨 / 程七</text></view><view class="footer"><text class="dot">● ACCESS GRANTED</text><text class="time">09:29</text></view></view></div><div class="w">行宽估算(px)：336 / 216 / 196 / 182　可用 448</div></div>
-  <div class="unit"><div class="cap"><span>认人命中 · result</span><b>ACCESS GRANTED</b></div><div class="device"><view class="screen"><view class="top"><text class="mark">档案眼 / ARCHIVE</text><text class="code">RF-001 / 2026</text></view><view class="rule"></view><view class="lines"><text class="line l1">01 林A · 至交 · 长沙</text><text class="line l2">02 老同学 · 上次 2026-08-14</text><text class="line l3">03 在意 小细节的情感价值｜测绘/地理信息</text><text class="line l4">04 老同学，最近忙啥？想找你参谋件事</text></view><view class="footer"><text class="dot">● ACCESS GRANTED</text><text class="time">09:29</text></view></view></div><div class="w">行宽估算(px)：240 / 264 / 308 / 266　可用 448</div></div>
-  <div class="unit"><div class="cap"><span>都没对上 · blank</span><b>都没对上 · 用这句</b></div><div class="device"><view class="screen"><view class="top"><text class="mark">档案眼 / ARCHIVE</text><text class="code">RF-000 / 2026</text></view><view class="rule"></view><view class="lines"><text class="line l1">01 没查到这个人 · 别慌</text><text class="line l2">02 先别叫名字</text><text class="line l3">03 哎，好久不见，最近还好吗？</text><text class="line l4">04 等 TA 说近况，再对号</text></view><view class="footer"><text class="dot">● 都没对上 · 用这句</text><text class="time">09:29</text></view></view></div><div class="w">行宽估算(px)：224 / 96 / 224 / 210　可用 448</div></div>
-  <div class="unit"><div class="cap"><span>未命中 · miss</span><b>未命中</b></div><div class="device"><view class="screen"><view class="top"><text class="mark">档案眼 / ARCHIVE</text><text class="code">RF-000 / 2026</text></view><view class="rule"></view><view class="lines"><text class="line l1">没有找到</text><text class="line l2">档案里没有这类人，换个说法或城市试试</text><text class="line l3">最近的是 爸爸 44分</text><text class="line l4"></text></view><view class="footer"><text class="dot">● 未命中</text><text class="time">09:29</text></view></view></div><div class="w">行宽估算(px)：64 / 216 / 154 / 0　可用 448</div></div>
+  <div class="unit"><div class="cap"><span>待机 · standby</span><b>待机中 · 可轻触</b></div><div class="device"><view class="screen"><view class="top"><text class="mark">档案眼 / ARCHIVE</text><text class="code">RF-000 / 2026</text></view><view class="rule"></view><view class="lines"><text class="line l1">ARCHIVE // STANDBY</text><text class="line l2">说需求找人 · 说名字调档</text><text class="line l3">扶一下眼镜 · 看最近遇到谁</text><text class="line l4"></text></view><view class="footer"><text class="dot">● 待机中 · 可轻触</text><text class="time">10:22</text></view></view></div><div class="w">行宽估算(px)：288 / 156 / 196 / 0　可用 448</div></div>
+  <div class="unit"><div class="cap"><span>临场候选 · result</span><b>第 1/5 位 · 点一下换人</b></div><div class="device"><view class="screen"><view class="top"><text class="mark">档案眼 / ARCHIVE</text><text class="code">RF-027 / 2026</text></view><view class="rule"></view><view class="lines"><text class="line l1">01 周砚 · 核心圈 · 深圳</text><text class="line l2">02 上次 11-29 · 现在工作同组</text><text class="line l3">03 在意 聊起附近一家新开的店｜测试/质量保障</text><text class="line l4">04 最近还在原来那边忙吗？</text></view><view class="footer"><text class="dot">● 第 1/5 位 · 点一下换人</text><text class="time">10:22</text></view></view></div><div class="w">行宽估算(px)：256 / 240 / 336 / 196　可用 448</div></div>
+  <div class="unit"><div class="cap"><span>找人命中 · result</span><b>ACCESS GRANTED</b></div><div class="device"><view class="screen"><view class="top"><text class="mark">档案眼 / ARCHIVE</text><text class="code">RF-011 / 2026</text></view><view class="rule"></view><view class="lines"><text class="line l1">01 简宁 · 深圳 · 前端开发（在读）</text><text class="line l2">02 匹配90分 · 深圳/前端开发</text><text class="line l3">03 好久没联系，最近忙啥？</text><text class="line l4">04 另选 谷雨 / 程七</text></view><view class="footer"><text class="dot">● ACCESS GRANTED</text><text class="time">10:22</text></view></view></div><div class="w">行宽估算(px)：336 / 216 / 196 / 182　可用 448</div></div>
+  <div class="unit"><div class="cap"><span>认人命中 · result</span><b>ACCESS GRANTED</b></div><div class="device"><view class="screen"><view class="top"><text class="mark">档案眼 / ARCHIVE</text><text class="code">RF-001 / 2026</text></view><view class="rule"></view><view class="lines"><text class="line l1">01 林A · 至交 · 长沙</text><text class="line l2">02 老同学 · 上次 2026-08-14</text><text class="line l3">03 在意 小细节的情感价值｜测绘/地理信息</text><text class="line l4">04 老同学，最近忙啥？想找你参谋件事</text></view><view class="footer"><text class="dot">● ACCESS GRANTED</text><text class="time">10:22</text></view></view></div><div class="w">行宽估算(px)：240 / 264 / 308 / 266　可用 448</div></div>
+  <div class="unit"><div class="cap"><span>都没对上 · blank</span><b>都没对上 · 用这句</b></div><div class="device"><view class="screen"><view class="top"><text class="mark">档案眼 / ARCHIVE</text><text class="code">RF-000 / 2026</text></view><view class="rule"></view><view class="lines"><text class="line l1">01 没查到这个人 · 别慌</text><text class="line l2">02 先别叫名字</text><text class="line l3">03 哎，好久不见，最近还好吗？</text><text class="line l4">04 等 TA 说近况，再对号</text></view><view class="footer"><text class="dot">● 都没对上 · 用这句</text><text class="time">10:22</text></view></view></div><div class="w">行宽估算(px)：224 / 96 / 224 / 210　可用 448</div></div>
+  <div class="unit"><div class="cap"><span>未命中 · miss</span><b>未命中</b></div><div class="device"><view class="screen"><view class="top"><text class="mark">档案眼 / ARCHIVE</text><text class="code">RF-000 / 2026</text></view><view class="rule"></view><view class="lines"><text class="line l1">没有找到</text><text class="line l2">档案里没有这类人，换个说法或城市试试</text><text class="line l3">最近的是 爸爸 44分</text><text class="line l4"></text></view><view class="footer"><text class="dot">● 未命中</text><text class="time">10:22</text></view></view></div><div class="w">行宽估算(px)：64 / 216 / 154 / 0　可用 448</div></div>
 </div>
 </body></html>

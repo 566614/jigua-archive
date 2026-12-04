@@ -69,6 +69,28 @@ check('onKeyDown 同时接 GlobalHook 与 Enter', /GlobalHook/.test(setupRaw) &&
 check('两条手势路径共用同一个 _tap 门控',
   /onTap\(\)\s*\{\s*this\._tap\(\);\s*\}/.test(setupRaw) && /this\._tap\(\);/.test(setupRaw));
 
+// 本轮 JS/智能体侧优化防御项
+check('门控状态不进渲染 data', !/data\.lastTap/.test(setupRaw) && /this\._lastTap/.test(setupRaw));
+check('有 onUnload 清理定时器', /onUnload\s*\(\)/.test(setupRaw) && /clearTimeout\(this\._resetTimer\)/.test(setupRaw));
+const composeRaw = fs.readFileSync(path.join(ROOT, 'aiui/lib/compose.js'), 'utf8');
+check('档案编号按知识库年份动态生成',
+  !/\/ 2026/.test(setupRaw) && !/'RF-000 \/ 2026'/.test(composeRaw) && /META\.built/.test(composeRaw));
+check('WXSS 不用 background 简写', !/^\s*background:/m.test(inkRaw));
+check('焦点态有可见样式', /\.screen:focus \.footer/.test(inkRaw));
+
+// 模型输出门禁是纯函数，但 enhance.js 依赖 language-model 无法直接 import。
+// 用源码抽出函数体求值，验证的是同一份实现，不是复制品。
+const enhanceRaw = fs.readFileSync(path.join(ROOT, 'aiui/lib/enhance.js'), 'utf8');
+const gateMatch = enhanceRaw.match(/export function isSafeOpener\(text\) \{([\s\S]*?)\n\}/);
+check('大模型输出有事实门禁函数', !!gateMatch);
+if (gateMatch) {
+  const isSafe = new Function('text', gateMatch[1]); // eslint-disable-line no-new-func
+  check('门禁放行正常开场白', isSafe('哎，好久不见，最近怎么样？') === true);
+  check('门禁拦下编造的数字', isSafe('我上次借你的 500 块还没还') === false);
+  check('门禁拦下字段标签泄漏', isSafe('城市：深圳，好久不见') === false);
+  check('门禁拦下英文专名', isSafe('上次说的 OpenAI 项目进展如何') === false);
+}
+
 console.log('\n=== 2. 语法校验 ===');
 const stubbed = setupRaw.replace(
   /import\s*\{\s*enhanceOpener\s*\}\s*from\s*'\.\.\/\.\.\/lib\/enhance\.js';?/,
@@ -135,7 +157,7 @@ check('空输入回待机', s4.phase === 'standby');
 // 翻页
 const q5 = run('找深圳做前端的人');
 const before = q5.data.state.lines[0];
-q5.data.lastTap = 0;
+q5._lastTap = 0;
 q5.onTap();
 const after = q5.data.state.lines[0];
 console.log('  翻页前: ' + before);
@@ -171,18 +193,18 @@ check('指代+能力仍走找人', z4.data.state.phase === 'result' && z4.data.s
 
 // 待机态轻触镜腿（相当于扶了一下眼镜）
 const z5 = run('');
-z5.data.lastTap = 0;
+z5._lastTap = 0;
 z5.onTap();
 const zs5 = dump('待机轻触', z5);
 check('待机轻触调出临场候选', zs5.phase === 'result' && zs5.footer.indexOf('/') > 0, zs5.footer);
 
 // 翻完所有候选 → 救场卡；再点 → 回待机
 const z6 = run('');
-z6.data.lastTap = 0;
+z6._lastTap = 0;
 z6.onTap();
 let guard = 0;
 while (z6.data.state.phase === 'result' && guard < 20) {
-  z6.data.lastTap = 0;
+  z6._lastTap = 0;
   z6.onTap();
   guard += 1;
 }
@@ -191,7 +213,7 @@ check('翻完候选给救场卡', zs6.phase === 'blank', zs6.phase);
 check('救场卡含万能开场', zs6.lines.join('').indexOf('好久不见') >= 0, JSON.stringify(zs6.lines));
 check('救场卡提醒别叫名字', zs6.lines.join('').indexOf('叫名字') >= 0, JSON.stringify(zs6.lines));
 
-z6.data.lastTap = 0;
+z6._lastTap = 0;
 z6.onTap();
 check('救场卡再点回待机', z6.data.state.phase === 'standby', z6.data.state.phase);
 

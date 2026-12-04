@@ -589,7 +589,8 @@ def nearby(city: str = "", top_n: int = 3) -> dict[str, Any]:
 
         rows.append({"person": person, "days": days, "score": score})
 
-    rows.sort(key=lambda r: (-r["score"], -int(r["person"].get("warmth") or 0), str(r["person"]["id"])))
+    # tie-break 用 _warmth() 的 clamp 值，与 JS 侧 warmthOf() 同源
+    rows.sort(key=lambda r: (-r["score"], -_warmth(r["person"]), str(r["person"]["id"])))
 
     return {
         "kind": "nearby",

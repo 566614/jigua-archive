@@ -66,6 +66,13 @@ function buildEvidence(person) {
   return rows.join('\n');
 }
 
+/* 输出事实门禁，抽成纯函数便于测试（不依赖 LanguageModel 桩）。 */
+export function isSafeOpener(text) {
+  const s = String(text || '');
+  if (!s || s.length < 4 || s.length > 60) return false;
+  return !/城市[:：]|专长[:：]|关系来源[:：]|在意[:：]|[0-9]|[A-Za-z]{2,}/.test(s);
+}
+
 /**
  * 探测模型可用性。
  * @returns {Promise<{available:boolean, reason:string}>}
@@ -105,6 +112,11 @@ export async function enhanceOpener(person) {
 
     const text = String(generated.value || '').replace(/[\r\n]+/g, ' ').replace(/^["'「『]|["'」』]$/g, '').trim();
     if (!text || text.length < 4 || text.length > 60) return null;
+
+    // 轻量事实门禁：开场白不该复述字段标签、数字或英文专名。
+    // 命中就丢弃走模板，宁可平庸也不让模型编造的内容上屏。
+    if (!isSafeOpener(text)) return null;
+
     return text;
   } catch (error) {
     return null;
