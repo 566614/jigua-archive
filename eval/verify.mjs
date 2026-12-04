@@ -48,7 +48,7 @@ const inkRaw = fs.readFileSync(INK, 'utf8');
 check('index.ink 无 U+FFFD', inkRaw.indexOf('\ufffd') < 0);
 check('无 Page( 注册写法', inkRaw.indexOf('Page({') < 0 && inkRaw.indexOf('App({') < 0);
 
-const defRaw = extract(inkRaw, 'type="application/json" def');
+const defRaw = extract(inkRaw, 'def');
 const setupRaw = extract(inkRaw, 'setup');
 check('抽出 <script def>', defRaw.length > 0);
 check('抽出 <script setup>', setupRaw.length > 0);
@@ -77,6 +77,15 @@ check('档案编号按知识库年份动态生成',
   !/\/ 2026/.test(setupRaw) && !/'RF-000 \/ 2026'/.test(composeRaw) && /META\.built/.test(composeRaw));
 check('WXSS 不用 background 简写', !/^\s*background:/m.test(inkRaw));
 check('焦点态有可见样式', /\.screen:focus \.footer/.test(inkRaw));
+
+// 官方 framework.md 只保证 Array .length 绑定，下标访问不在承诺范围
+check('模板不依赖数组下标绑定', !/\{\{state\.lines\[/.test(inkRaw));
+check('四行已平铺为独立绑定字段',
+  ['line1', 'line2', 'line3', 'line4'].every(function (k) { return inkRaw.indexOf('{{state.' + k + '}}') >= 0; }));
+// framework.md:313 lifetime 只属于 agentWorkers，取值仅 instant/foreground
+check('app.json 顶层无非法 lifetime', !!appJson && !('lifetime' in appJson));
+// framework.md:148 官方示例是 <script def>，不带 type 属性
+check('def 块用官方写法', /<script def>/.test(inkRaw) && !/type="application\/json"/.test(inkRaw));
 
 // 模型输出门禁是纯函数，但 enhance.js 依赖 language-model 无法直接 import。
 // 用源码抽出函数体求值，验证的是同一份实现，不是复制品。

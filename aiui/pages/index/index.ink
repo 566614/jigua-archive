@@ -1,4 +1,4 @@
-<script type="application/json" def>
+<script def>
 {
   "navigationBarTitleText": "档案眼 · ARCHIVE",
   "description": "记挂档案眼：说需求出人选、说名字出档案、认不出人时给一句不露馅的开场白；四行绿字只有佩戴者看得见。",
@@ -38,17 +38,20 @@ function containsAny(text, words) {
 }
 
 function standby() {
-  return {
-    phase: 'standby',
-    code: emptyCode(),
-    lines: ['ARCHIVE // STANDBY', STANDBY_HINT, STANDBY_HINT_TAP, ''],
-    footer: '● 待机中 · 可轻触',
-    time: nowTime()
-  };
+  return stateOf('standby', emptyCode(),
+    ['ARCHIVE // STANDBY', STANDBY_HINT, STANDBY_HINT_TAP, ''],
+    '● 待机中 · 可轻触');
 }
 
+/* 官方只承诺数组 .length 绑定可用，下标访问 state.lines[0] 不在保证范围。
+   这里把四行平铺成独立字段给模板用，同时保留 lines 数组给逻辑与测试。 */
 function stateOf(phase, code, lines, footer) {
-  return { phase: phase, code: code, lines: lines, footer: footer, time: nowTime() };
+  const row = lines || ['', '', '', ''];
+  return {
+    phase: phase, code: code, lines: row,
+    line1: row[0] || '', line2: row[1] || '', line3: row[2] || '', line4: row[3] || '',
+    footer: footer, time: nowTime()
+  };
 }
 
 export default {
@@ -357,10 +360,10 @@ export default {
     </view>
     <view class="rule"></view>
     <view class="lines">
-      <text class="line l1">{{state.lines[0]}}</text>
-      <text class="line l2">{{state.lines[1]}}</text>
-      <text class="line l3">{{state.lines[2]}}</text>
-      <text class="line l4">{{state.lines[3]}}</text>
+      <text class="line l1">{{state.line1}}</text>
+      <text class="line l2">{{state.line2}}</text>
+      <text class="line l3">{{state.line3}}</text>
+      <text class="line l4">{{state.line4}}</text>
     </view>
     <view class="footer">
       <text class="dot">{{state.footer}}</text>

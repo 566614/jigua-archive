@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T02:22:27.029Z",
+  "generatedAt": "2026-12-04T02:36:12.516Z",
   "metrics": {
     "positives": 27,
     "negatives": 3,
@@ -7,8 +7,8 @@
     "recall_at_3": 1,
     "mrr": 0.9629629629629629,
     "negative_accuracy": 1,
-    "latency_p50_ms": 0.169,
-    "latency_p95_ms": 0.836,
+    "latency_p50_ms": 0.183,
+    "latency_p95_ms": 0.914,
     "samples": 30
   },
   "rows": [
