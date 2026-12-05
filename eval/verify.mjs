@@ -173,11 +173,11 @@ check('查不到人给出可见文案', s3.lines[1].length > 0, JSON.stringify(s
 
 const q4 = run('');
 const s4 = dump('空输入', q4);
-check('无口令启动显示完整虚构名单', s4.phase === 'standby' &&
-  ['许星禾', '林一帆', '程知夏'].every((name, i) => s4.lines[i + 1].startsWith(name)));
+check('无口令启动只显示查询提示', s4.phase === 'standby' &&
+  s4.line1 === '想找谁？' && !/许星禾|林一帆|程知夏/.test(s4.lines.join('')));
 
 // 翻页
-const q5 = run('找深圳做前端的人');
+const q5 = run('我想找深圳做前端的');
 const before = q5.data.state.lines[0];
 q5._lastTap = 0;
 q5.onTap();
@@ -218,7 +218,7 @@ const z5 = run('');
 z5._lastTap = 0;
 z5.onTap();
 const zs5 = dump('待机轻触', z5);
-check('首页轻触进入模拟通话', zs5.phase === 'demo-call' && zs5.line2 === '呼叫中…');
+check('首页轻触保持查询提示', zs5.phase === 'standby' && zs5.line1 === '想找谁？');
 const call = run('模拟拨打林一帆');
 const calling = call.data.state;
 const stages = ['已接通', '通话已结束', '林一帆'];

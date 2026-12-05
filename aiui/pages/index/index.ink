@@ -38,9 +38,8 @@ function containsAny(text, words) {
 
 function standby() {
   return stateOf('standby', emptyCode(),
-    ['虚构演示名单 · ' + DEMO_PEOPLE.length + ' 位'].concat(
-      DEMO_PEOPLE.map(p => cut(p.name + ' · ' + p.city + ' · ' + p.skill, 22))),
-    '轻触试通话 · 可说姓名');
+    ['想找谁？', '说城市和技能，或直接说姓名', '例如：我想找深圳做前端的', ''],
+    '等待语音查询');
 }
 
 /* 官方只承诺数组 .length 绑定可用，下标访问 state.lines[0] 不在保证范围。
@@ -85,7 +84,10 @@ export default {
     }
 
     if (phrase === '演示名单') {
-      this.reset();
+      this.setData({ state: stateOf('demo-list', emptyCode(),
+        ['虚构演示名单 · ' + DEMO_PEOPLE.length + ' 位'].concat(
+          DEMO_PEOPLE.map(p => cut(p.name + ' · ' + p.city + ' · ' + p.skill, 22))),
+        '轻触返回首页') });
       return;
     }
 
@@ -372,7 +374,11 @@ export default {
        这是本应用对「见到人想不起是谁」的唯一低门槛入口：
        动作在外人看来只是扶了一下眼镜，不用掏手机、不用开口问。 */
     if (phase === 'standby') {
-      if (DEMO_PEOPLE.length) this.showDemoCall(DEMO_PEOPLE[0], 0);
+      return;
+    }
+
+    if (phase === 'demo-list') {
+      this.reset();
       return;
     }
 
