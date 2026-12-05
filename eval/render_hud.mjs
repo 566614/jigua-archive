@@ -56,8 +56,6 @@ function run(text, taps) {
 const scenes = [
   { key: 'standby', label: '等待语音查询', text: '' },
   { key: 'demo-dial', label: '模拟呼叫', text: '模拟拨打林一帆' },
-  { key: 'demo-connect', label: '模拟接通', text: '模拟拨打林一帆', taps: 1 },
-  { key: 'demo-end', label: '模拟挂断', text: '模拟拨打林一帆', taps: 2 },
   { key: 'nearby', label: '临场候选', text: '看档案候选' },
   { key: 'next', label: '轻触换到第二位', text: '看档案候选', taps: 1 },
   { key: 'last', label: '最后一位候选', text: '看档案候选', taps: 4 },
@@ -76,7 +74,7 @@ function renderFrame(state) {
   return (
     '<view class="screen">' +
     '<view class="top">' +
-    '<text class="mark">档案眼 / ARCHIVE</text>' +
+    '<text class="mark">' + esc(state.heading) + '</text>' +
     '<text class="code">' + esc(state.code) + '</text>' +
     '</view>' +
     '<view class="rule"></view>' +
@@ -101,7 +99,7 @@ function esc(s) {
 
 function measure(state) {
   // 按各行的真实字号估算（16 / 12 / 14 / 14），用于提前发现超宽
-  const sizes = [16, 12, 14, 14];
+  const sizes = [22, 12, 14, 14];
   return state.lines.map(function (l, i) {
     return Math.round(String(l).length * sizes[i]);
   });
@@ -163,7 +161,7 @@ ${frames.map(function (f) {
 <script>
 const sequence = [
   ['standby', '等待查询'], ['find', '我想找深圳做前端的'], ['find-next', '轻触换人'],
-  ['demo-dial', '模拟呼叫'], ['demo-connect', '模拟接通'], ['demo-end', '模拟挂断'],
+  ['demo-dial', '模拟呼叫'],
   ['help-pending', '别人托我的事'], ['help-done', '我帮过的事'],
   ['recall', '查小静'], ['opener', '给句开场白'], ['miss', '找会开飞机的']
 ];

@@ -147,7 +147,7 @@ const q1 = run('去深圳找个会前端开发的朋友');
 const s1 = dump('找人·深圳前端', q1);
 check('找人进入 result 态', s1.phase === 'result');
 check('四行都不为空', s1.lines.filter(function (l) { return l; }).length >= 4, JSON.stringify(s1.lines));
-check('第一行含城市深圳', s1.lines[0].indexOf('深圳') >= 0, s1.lines[0]);
+check('首屏突出姓名和专长', s1.line1 === '许星禾' && s1.line2.includes('键盘导航'));
 check('首位人选显示模拟拨号口令', s1.line3.includes('说「打电话」模拟拨号'));
 q1.onTap();
 check('翻页后仍可模拟拨号', q1.data.state.line3.includes('说「打电话」模拟拨号'));
@@ -158,7 +158,7 @@ q1._lastTap = 0;
 q1.onTap();
 check('末位提示回首位且轻触后切回', lastFindFooter.includes('轻触回首位') &&
   q1._index === 0 && q1.data.state.line1.includes(q1._results[0].name));
-check('档案编号已生成', /^RF-\d{3} \/ 2026$/.test(s1.code) || s1.code.indexOf('RF-') === 0, s1.code);
+check('查询标题显示五位候选', s1.heading === '深圳 · 前端 · 5 位');
 check('每行不超过 24 字', s1.lines.every(function (l) { return l.length <= 24; }), s1.lines.map(function (l) { return l.length; }).join(','));
 
 const q2 = run('查小静');
@@ -229,14 +229,12 @@ const zs5 = dump('待机轻触', z5);
 check('首页轻触保持查询提示', zs5.phase === 'standby' && zs5.line1 === '想找谁？');
 const call = run('模拟拨打林一帆');
 const calling = call.data.state;
-const stages = ['已接通', '通话已结束', '林一帆'];
-const reached = stages.every(stage => {
-  call._lastTap = 0;
-  call.onTap();
-  return call.data.state.line2 === stage ||
-    (stage === '林一帆' && call.data.state.phase === 'standby');
-});
-check('指定姓名模拟拨号可接听挂断并返回', calling.line1.endsWith('林一帆') && reached);
+call.onTap();
+check('指定姓名模拟呼叫后轻触返回首页', calling.line1 === '林一帆' &&
+  calling.line2 === '模拟呼叫中…' && call.data.state.phase === 'standby');
+q5._lastTap = 0;
+q5.onTap();
+check('轻触离开模拟呼叫后保留当前人选', q5._index === 1 && q5.data.state.line1 === selectedName);
 
 const recallMiss = run('查张三丰');
 recallMiss.onTap();
@@ -269,10 +267,10 @@ check('语音可直接打开通用开场白', directOpener.data.state.phase === 
 
 const pendingHelp = run('我记得有人托我改东西，但想不起是哪件').data.state;
 check('自然描述想不起的托付时显示待办和下一步',
-  pendingHelp.lines[0] === '程知夏 · 待办' &&
-  pendingHelp.lines[1] === '帮她核对活动海报标题' &&
+  pendingHelp.lines[1] === '程知夏托付 · 待办' &&
+  pendingHelp.lines[0] === '帮她核对活动海报标题' &&
   pendingHelp.lines[3] === '核对后把修改版发给她');
-check('帮过别人的事显示完成记录', run('我上次帮林一帆做了什么').data.state.lines.join(' ').includes('林一帆 · 已帮完 帮他补好按钮的读屏提示'));
+check('帮过别人的事显示完成记录', run('我上次帮林一帆做了什么').data.state.lines.join(' ').includes('帮他补好按钮的读屏提示 林一帆 · 已帮完'));
 fs.unlinkSync(SIM);
 
 console.log('\n=== 结果 ===');

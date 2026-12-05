@@ -46,10 +46,10 @@ function standby() {
 
 /* 官方只承诺数组 .length 绑定可用，下标访问 state.lines[0] 不在保证范围。
    这里把四行平铺成独立字段给模板用，同时保留 lines 数组给逻辑与测试。 */
-function stateOf(phase, code, lines, footer) {
+function stateOf(phase, code, lines, footer, heading) {
   const row = lines || ['', '', '', ''];
   return {
-    phase: phase, code: code, lines: row,
+    phase: phase, code: heading ? '' : code, heading: heading || '档案眼 / ARCHIVE', lines: row,
     line1: row[0] || '', line2: row[1] || '', line3: row[2] || '', line4: row[3] || '',
     footer: footer, time: nowTime()
   };
@@ -101,7 +101,7 @@ export default {
         ? this._results[this._index] : null;
       const person = name ? DEMO_PEOPLE.find(p => p.name === name)
         : selected && DEMO_PEOPLE.find(p => p.id === selected.id);
-      if (person) this.showDemoCall(person, 0);
+      if (person) this.showDemoCall(person);
       else this.setData({ state: stateOf('miss', emptyCode(),
         ['请指定演示联系人', '例如：打电话给林一帆', '', ''], '轻触返回首页') });
       return;
@@ -185,17 +185,12 @@ export default {
     });
   },
 
-  showDemoCall(person, step) {
-    const stages = [
-      ['呼叫中…', '轻触模拟接听'],
-      ['已接通', '轻触模拟挂断'],
-      ['通话已结束', '轻触返回首页']
-    ];
-    this._demoPerson = person;
-    this._demoCallStep = step;
-    this.setData({ state: stateOf('demo-call', codeFor(person.id),
-      ['模拟通话 · ' + person.name, stages[step][0], '本地演示，不会拨出电话', stages[step][1]],
-    '模拟通话') });
+  showDemoCall(person) {
+    this._callReturnState = this.data.state.phase === 'result' && this._mode === 'find'
+      ? this.data.state : null;
+    this.setData({ state: stateOf('demo-call', '',
+      [person.name, '模拟呼叫中…', '', this._callReturnState ? '轻触返回当前人选' : '轻触返回首页'],
+      '', '模拟通话') });
   },
 
   showHelpTasks(status, name) {
@@ -218,8 +213,8 @@ export default {
     const done = task.status === 'done';
     this.setData({
       state: stateOf('result', codeFor(person.id), [
-        cut(person.name + (done ? ' · 已帮完' : ' · 待办'), 22),
         cut(task.text, 22),
+        cut(person.name + (done ? ' · 已帮完' : '托付 · 待办'), 22),
         (done ? '完成 ' : '托付 ') + task.date,
         cut(task.next, 22)
       ], this._results.length > 1 ? '记录 ' + (index + 1) + '/' + this._results.length + ' · 轻触下一条' : '轻触返回')
@@ -256,13 +251,20 @@ export default {
     const total = this._results.length;
     this._index = index;
     const lines = findLines(item);
-    if (DEMO_FRONTEND_IDS.has(item.id)) lines[2] = '03 说「打电话」模拟拨号';
-    if (notice) lines[1] = '02 ' + cut(notice, 20);
+    const demo = DEMO_FRONTEND_IDS.has(item.id);
+    if (demo) {
+      lines[0] = item.name;
+      lines[1] = item.skill;
+      lines[2] = '说「打电话」模拟拨号';
+    } else if (notice) {
+      lines[1] = '02 ' + cut(notice, 20);
+    }
     this._fallbackLines = lines;
     this.setData({
       state: stateOf('result', codeFor(item.id), lines,
         '人选 ' + (index + 1) + '/' + total +
-          (total === 1 ? '' : index + 1 === total ? ' · 轻触回首位' : ' · 轻触下一位'))
+          (total === 1 ? '' : index + 1 === total ? ' · 轻触回首位' : ' · 轻触下一位'),
+        demo ? '深圳 · 前端 · ' + total + ' 位' : '')
     });
   },
 
@@ -395,7 +397,9 @@ export default {
     }
 
     if (phase === 'demo-call') {
-      if (this._demoCallStep < 2) this.showDemoCall(this._demoPerson, this._demoCallStep + 1);
+      const previous = this._callReturnState;
+      this._callReturnState = null;
+      if (previous) this.setData({ state: previous });
       else this.reset();
       return;
     }
@@ -471,7 +475,7 @@ export default {
 <page>
   <view class="screen" bindtap="onTap">
     <view class="top">
-      <text class="mark">档案眼 / ARCHIVE</text>
+      <text class="mark">{{state.heading}}</text>
       <text class="code">{{state.code}}</text>
     </view>
     <view class="rule"></view>
@@ -549,7 +553,7 @@ export default {
 /* 字号取 16 / 14 / 12 / 11 四档，对应规范 heading / body / body-sm / caption。
    13px 是规范里的 data 级（给数值用），不适合承载句子。 */
 .l1 {
-  font-size: 16px;
+  font-size: 22px;
   line-height: 1.25;
   color: rgba(64, 255, 94, 0.72);
 }
