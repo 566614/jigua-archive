@@ -120,7 +120,7 @@ export function reasonBrief(match) {
 }
 
 /* 找人结果 → 四行候选卡 */
-export function findLines(top, others) {
+export function findLines(top) {
   if (!top) {
     return ['没有匹配的人', '换个城市或能力说法', '', ''];
   }
@@ -128,15 +128,11 @@ export function findLines(top, others) {
   const skill = top.skill || '专长未记录';
   const reason = reasonBrief(top);
 
-  const rest = (others || []).slice(0, 2).map(function (m) {
-    return m.name;
-  });
-
   return [
     '01 ' + cut(top.name + ' · ' + city + ' · ' + skill, MAX_LINE),
     '02 ' + cut('匹配' + top.score + '分 · ' + reason, MAX_LINE),
-    '03 ' + openerShort(top),
-    '04 ' + (rest.length ? cut('另选 ' + rest.join(' / '), MAX_LINE) : '说「换一个」看下一位')
+    '03 系统拨号：打电话给' + cut(top.name, 12),
+    '04 ' + openerShort(top)
   ];
 }
 
@@ -162,15 +158,14 @@ export function missLines(notice, fallbackName) {
  * 两种回答你都不吃亏，这是这个功能真正的解法。
  * ------------------------------------------------------------------ */
 
-/* 记忆锚点：让人一眼能核对「是不是他」。
-   名字容易被误认，但「上次 8-14 · 高中同学」这种组合能立刻确认或排除。 */
+/* 把认识经过放在前面，右侧截断时优先保留核对身份的线索。 */
 export function anchorLine(person) {
   const p = person || {};
   const raw = String(p.lastContact || '').trim();
   const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw);
-  const when = m ? Number(m[2]) + '-' + Number(m[3]) : '未记录';
+  const when = m ? '上次 ' + Number(m[2]) + '-' + Number(m[3]) : '';
   const rel = relBrief(p.howMet);
-  return '上次 ' + when + (rel ? ' · ' + rel : '');
+  return [rel, when].filter(Boolean).join(' · ') || '认识经过和联系时间未记录';
 }
 
 /* 安全开场白：按关系类型给不同句式，共同点是「不含姓名、不含具体事实」。
@@ -207,7 +202,7 @@ export function nearbyLines(entry) {
   const care = careBrief(p, 12);
 
   return [
-    '01 ' + cut(p.name + ' · ' + circleText(p.circle) + ' · ' + (p.city || '城市未记录'), MAX_LINE),
+    '01 ' + cut('候选 ' + p.name + ' · ' + (p.city || '城市未记录'), MAX_LINE),
     '02 ' + cut(anchorLine(p), MAX_LINE),
     near && care
       ? '03 ' + cut('在意 ' + care + (p.skill ? '｜' + p.skill : ''), MAX_LINE)

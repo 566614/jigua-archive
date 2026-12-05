@@ -5,9 +5,9 @@
   "meta": {
     "version": "1.0.0",
     "built": "2026-12-03",
-    "people": 28,
-    "chunks": 84,
-    "chars": 4597,
+    "people": 31,
+    "chunks": 93,
+    "chars": 4980,
     "fields": [
       "cares",
       "identity",
@@ -25,15 +25,15 @@
     ]
   },
   "outputs": {
-    "aiui/lib/kb.js": 30732,
+    "aiui/lib/kb.js": 33998,
     "aiui/lib/lexicon.js": 3632,
-    "server/kb.json": 37151
+    "server/kb.json": 41143
   },
   "concepts": 29,
   "provinces": 8,
   "checks": [
-    "people=28",
-    "chunks=84",
+    "people=31",
+    "chunks=93",
     "每人均有 identity/relation/cares 三片",
     "无 U+FFFD / NUL / 零宽字符 / BOM",
     "id 唯一"

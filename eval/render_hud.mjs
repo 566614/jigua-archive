@@ -55,12 +55,16 @@ function run(text, taps) {
 
 const scenes = [
   { key: 'standby', label: '待机', text: '' },
-  { key: 'nearby', label: '临场候选', text: '这人是谁' },
-  { key: 'next', label: '轻触换到第二位', text: '这人是谁', taps: 1 },
-  { key: 'last', label: '最后一位候选', text: '这人是谁', taps: 4 },
+  { key: 'nearby', label: '临场候选', text: '看档案候选' },
+  { key: 'next', label: '轻触换到第二位', text: '看档案候选', taps: 1 },
+  { key: 'last', label: '最后一位候选', text: '看档案候选', taps: 4 },
   { key: 'find', label: '找人命中', text: '去深圳找个会前端开发的朋友' },
+  { key: 'find-next', label: '轻触对比第二位人选', text: '去深圳找个会前端开发的朋友', taps: 1 },
   { key: 'recall', label: '认人命中', text: '查小静' },
-  { key: 'blank', label: '都没对上', text: '这人是谁', taps: 5 },
+  { key: 'opener', label: '直接打开场白', text: '给句开场白' },
+  { key: 'help-pending', label: '别人托我的事', text: '我记得有人托我改东西，但想不起是哪件' },
+  { key: 'help-done', label: '我帮别人做过的事', text: '我帮别人做过什么事' },
+  { key: 'blank', label: '都没对上', text: '看档案候选', taps: 5 },
   { key: 'miss', label: '未命中', text: '帮我找个会开飞机的' },
 ];
 
@@ -102,7 +106,7 @@ function measure(state) {
 
 const frames = scenes.map(function (s) {
   const state = run(s.text, s.taps);
-  return { label: s.label, state: state, widths: measure(state) };
+  return { key: s.key, label: s.label, state: state, widths: measure(state) };
 });
 
 const html = `<!doctype html>
@@ -113,6 +117,17 @@ const html = `<!doctype html>
   h1 { font-size:14px; font-weight:500; color:#ccc; margin:0 0 4px; letter-spacing:.5px; }
   .note { font-size:11px; color:#666; margin:0 0 20px; line-height:1.7; }
   .grid { display:flex; flex-wrap:wrap; gap:20px; }
+  .grid[hidden], .stage[hidden] { display:none; }
+  .stage { display:grid; justify-items:center; gap:12px; }
+  .stage .device { width:min(480px, 100%); aspect-ratio:480 / 352; height:auto; }
+  .recording h1, .recording .controls, .recording .stage > button { display:none; }
+  .recording { margin:0; padding:0; background:#000; }
+  .recording .stage { min-height:calc(100vh - 34px); align-content:center; }
+  .recording .stage .device { width:min(96vw, 480px); }
+  .recording .note { margin:0; padding:10px; text-align:center; }
+  .controls { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+  button { font:inherit; color:#ccc; border:1px solid #555; background:#181818; padding:8px 12px; cursor:pointer; }
+  button[aria-pressed="true"] { color:#40FF5E; border-color:#40FF5E; }
   .unit { }
   .cap { font-size:11px; color:#777; margin-bottom:6px; display:flex; justify-content:space-between; }
   .cap b { color:#4ade80; font-weight:500; }
@@ -126,17 +141,71 @@ const html = `<!doctype html>
 ${style.replace(/\.screen\s*\{/, '.device .screen {')}
   .device .screen { border:1px solid #333; }
 </style></head><body>
-<h1>档案眼 · 真机尺寸预览</h1>
-<p class="note">画布 480×352 px，安全区内缩 水平 16 / 垂直 12，主绿 #40FF5E。
-下方各帧由 index.ink 的真实样式与真实页面逻辑输出生成，斜纹格代表真实环境（透明区会透出）。</p>
-<div class="grid">
+<h1>档案眼 · 眼镜画面预览</h1>
+<p class="note" id="preview-note">浏览器预览 · ← / → 切换演示画面</p>
+<section class="stage" id="stage" hidden>
+  <div class="device" id="screen"></div>
+  <div class="controls" id="controls"></div>
+  <button id="show-all">查看全部画面</button>
+  <button id="record">录屏模式</button>
+</section>
+<div class="grid" id="frames">
 ${frames.map(function (f) {
-  return '  <div class="unit"><div class="cap"><span>' + f.label + ' · ' + f.state.phase +
+  return '  <div class="unit" data-scene="' + f.key + '"><div class="cap"><span>' + f.label + ' · ' + f.state.phase +
     '</span><b>' + f.state.footer.replace('● ', '') + '</b></div>' +
     '<div class="device">' + renderFrame(f.state) + '</div>' +
     '<div class="w">行宽估算(px)：' + f.widths.join(' / ') + '　可用 448</div></div>';
 }).join('\n')}
 </div>
+<script>
+const sequence = [
+  ['standby', '待机'], ['find', '找深圳做前端的'], ['find-next', '轻触换人'],
+  ['help-pending', '别人托我的事'], ['help-done', '我帮过的事'],
+  ['recall', '查小静'], ['opener', '给句开场白'], ['miss', '找会开飞机的']
+];
+const stage = document.getElementById('stage');
+const frames = document.getElementById('frames');
+const screen = document.getElementById('screen');
+const previewNote = document.getElementById('preview-note');
+let current = 0;
+const buttons = sequence.map(([key, label], index) => {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.addEventListener('click', () => show(index));
+  document.getElementById('controls').append(button);
+  return button;
+});
+function show(index) {
+  current = Math.max(0, Math.min(sequence.length - 1, index));
+  const scene = frames.querySelector('[data-scene="' + sequence[current][0] + '"] .screen');
+  screen.replaceChildren(scene.cloneNode(true));
+  buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(current === i)));
+}
+document.getElementById('show-all').addEventListener('click', (event) => {
+  frames.hidden = !frames.hidden;
+  event.currentTarget.textContent = frames.hidden ? '查看全部画面' : '收起全部画面';
+});
+function setRecording(enabled) {
+  document.body.classList.toggle('recording', enabled);
+  frames.hidden = true;
+  document.getElementById('show-all').textContent = '查看全部画面';
+  previewNote.textContent = enabled ? 'HUD 浏览器预览' : '浏览器预览 · ← / → 切换演示画面';
+}
+document.getElementById('record').addEventListener('click', () => setRecording(true));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && document.body.classList.contains('recording')) {
+    setRecording(false);
+    document.getElementById('record').focus();
+    return;
+  }
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  show(current + (event.key === 'ArrowRight' ? 1 : -1));
+});
+show(0);
+stage.hidden = false;
+frames.hidden = true;
+</script>
 </body></html>`;
 
 fs.mkdirSync(OUT_DIR, { recursive: true });

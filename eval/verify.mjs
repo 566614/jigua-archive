@@ -147,6 +147,9 @@ const s1 = dump('找人·深圳前端', q1);
 check('找人进入 result 态', s1.phase === 'result');
 check('四行都不为空', s1.lines.filter(function (l) { return l; }).length >= 4, JSON.stringify(s1.lines));
 check('第一行含城市深圳', s1.lines[0].indexOf('深圳') >= 0, s1.lines[0]);
+check('首位拨号姓名与当前人选一致', s1.lines[2].endsWith(q1._results[0].name));
+q1.onTap();
+check('翻页后拨号姓名与第二位一致', q1.data.state.lines[2].endsWith(q1._results[1].name));
 check('档案编号已生成', /^RF-\d{3} \/ 2026$/.test(s1.code) || s1.code.indexOf('RF-') === 0, s1.code);
 check('每行不超过 24 字', s1.lines.every(function (l) { return l.length <= 24; }), s1.lines.map(function (l) { return l.length; }).join(','));
 
@@ -176,11 +179,11 @@ check('点击能翻到下一位', before !== after || q5.data.state.footer.index
 
 console.log('\n=== 4. 临场认人（不认识眼前这个人） ===');
 
-const z1 = run('这人是谁');
-const zs1 = dump('临场·这人是谁', z1);
-check('指代词进入临场态', zs1.phase === 'result' && zs1.footer.indexOf('/') > 0, zs1.footer);
-check('临场第一行是具体某人', /^01 .+ · .+ · .+$/.test(zs1.lines[0]), zs1.lines[0]);
-check('第二行是记忆锚点', zs1.lines[1].indexOf('上次') >= 0, zs1.lines[1]);
+const z1 = run('看档案候选');
+const zs1 = dump('看档案候选', z1);
+check('明确口令进入档案浏览', zs1.phase === 'result' && zs1.footer.indexOf('/') > 0, zs1.footer);
+check('临场第一行标明候选', /^01 候选 .+ · .+$/.test(zs1.lines[0]), zs1.lines[0]);
+check('第二行先展示认识经过再展示日期', /^02 .+ · 上次 \d{1,2}-\d{1,2}$/.test(zs1.lines[1]), zs1.lines[1]);
 check('第四行是不含姓名的开场白', zs1.lines[3].indexOf('另选') < 0 && zs1.lines[3].length > 4, zs1.lines[3]);
 
 // 排序要满足两条性质，而不是钉死某个名字（日子一过天数就变，钉死会假挂）
@@ -188,18 +191,18 @@ const topPerson = (z1._results || [])[0] ? z1._results[0].person : {};
 check('首位不是在线上才认识的人', !/私信|评论|群|小红/.test(String(topPerson.howMet || '')), String(topPerson.howMet));
 check('家人不排第一（认得出的人不需要眼镜）', ['阿奶', '爸爸'].every(function (n) { return zs1.lines[0].indexOf(n) < 0; }), zs1.lines[0]);
 
-const z2 = run('不记得他叫什么了');
+const z2 = run('这人是谁');
 dump('临场·不记得', z2);
-check('记忆空白类说法也能进临场', z2.data.state.phase === 'result' && z2.data.state.footer.indexOf('/') > 0);
+check('无身份线索时要求补充并清空候选', z2.data.state.line1 === '需要一点线索' && !z2._results.length);
 
 const z3 = run('我认不出这人');
 dump('临场·认不出', z3);
-check('认不出类说法也能进临场', z3.data.state.phase === 'result' && z3.data.state.footer.indexOf('/') > 0);
+check('表示认不出时也要求补充线索', z3.data.state.line1 === '需要一点线索');
 
 // 指代词 + 具体能力 = 还是找人，不能被临场抢走
 const z4 = run('帮我找这人做前端的');
 dump('指代但带能力', z4);
-check('指代+能力仍走找人', z4.data.state.phase === 'result' && z4.data.state.footer.indexOf('/') < 0, z4.data.state.footer);
+check('指代+能力仍走找人', z4.data.state.phase === 'result' && z4.data.state.footer.startsWith('人选 '), z4.data.state.footer);
 
 // 待机态轻触镜腿（相当于扶了一下眼镜）
 const z5 = run('');
@@ -234,6 +237,17 @@ z6._lastTap = 0;
 z6.onTap();
 check('救场卡再点回待机', z6.data.state.phase === 'standby', z6.data.state.phase);
 
+const directOpener = run('给句开场白。');
+check('语音可直接打开通用开场白', directOpener.data.state.phase === 'blank' &&
+  directOpener.data.state.lines[0] === '01 开场白' &&
+  directOpener.data.state.line4.includes('好久不见'));
+
+const pendingHelp = run('我记得有人托我改东西，但想不起是哪件').data.state;
+check('自然描述想不起的托付时显示待办和下一步',
+  pendingHelp.lines[0] === '程知夏 · 待办' &&
+  pendingHelp.lines[1] === '帮她核对活动海报标题' &&
+  pendingHelp.lines[3] === '核对后把修改版发给她');
+check('帮过别人的事显示完成记录', run('我帮别人做过什么事').data.state.lines.join(' ').includes('林一帆 · 已帮完 帮他补好按钮的读屏提示'));
 fs.unlinkSync(SIM);
 
 console.log('\n=== 结果 ===');

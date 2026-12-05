@@ -9,7 +9,7 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "用户说的一句话。找人示例：去深圳找个会前端开发的朋友。认人示例：查小静。临场示例：这人是谁 / 想不起来了（不给名字，也能调出最近可能遇到的人和一句安全开场白）。展开示例：帮我给小静写句话。"
+          "description": "用户说的一句话。找人示例：去深圳找个会前端开发的朋友。按姓名查档：查小静。浏览已有关系档案：看档案候选。通用开场白：给句开场白。帮忙记录示例：我记得有人托我改东西，但想不起是哪件 / 我帮别人做过什么事。"
         }
       },
       "required": ["text"]
@@ -19,13 +19,14 @@
 </script>
 
 <script setup>
+import { PEOPLE } from '../../lib/kb.js';
 import { search, recall, classify, nearby, isSituational } from '../../lib/retrieval.js';
 import { profileLines, findLines, missLines, archiveCode, emptyCode, codeFor, openerShort, invitationFull, cut, nearbyLines, blankLines } from '../../lib/compose.js';
 import { enhanceOpener } from '../../lib/enhance.js';
 
 const ENHANCE_WORDS = ['展开', '写句话', '帮我说', '怎么说', '写一句', '生成话术'];
-const STANDBY_HINT = '说需求找人 · 说名字调档';
-const STANDBY_HINT_TAP = '扶一下眼镜 · 看最近遇到谁';
+const STANDBY_HINT = '轻触镜腿 · 浏览档案';
+const STANDBY_HINT_ACTION = '试说「找深圳做前端的」';
 
 function pad2(n) { return n < 10 ? '0' + n : String(n); }
 function nowTime() { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
@@ -39,8 +40,8 @@ function containsAny(text, words) {
 
 function standby() {
   return stateOf('standby', emptyCode(),
-    ['ARCHIVE // STANDBY', STANDBY_HINT, STANDBY_HINT_TAP, ''],
-    '● 待机中 · 可轻触');
+    ['档案眼待机', '也可说需求找人或按姓名查档', STANDBY_HINT, STANDBY_HINT_ACTION],
+    '主检索离线');
 }
 
 /* 官方只承诺数组 .length 绑定可用，下标访问 state.lines[0] 不在保证范围。
@@ -74,6 +75,7 @@ export default {
   /* 一次查询的完整流程：意图分类 → 检索 → 组装四行 */
   handle(text) {
     const raw = String(text || '').trim();
+    const phrase = raw.replace(/[。？！?!]+$/, '');
 
     if (!raw) {
       this._results = [];
@@ -83,16 +85,41 @@ export default {
       return;
     }
 
+    if (/^给句开场白[。！!！]?$/.test(raw)) {
+      this.showBlank('01 开场白');
+      return;
+    }
+
+    const pendingHelp = /^(谁托我办了什么事|谁让我做了什么事(?:情)?)$/.test(phrase) ||
+      (/(?:有人|谁|别人)(?:托|请|让我|找我)|(?:托|请)我|答应帮/.test(phrase) &&
+       /想不起|想不起来|忘了|记不清|哪件|什么事/.test(phrase));
+    const doneHelp = /^我帮别人做(?:过|了)什么事(?:情)?$/.test(phrase);
+    if (pendingHelp || doneHelp) {
+      this.showHelpTasks(doneHelp ? 'done' : 'pending');
+      return;
+    }
+
     // 「展开」类指令走大模型增强，失败就回退到模板话术
     if (containsAny(raw, ENHANCE_WORDS) && this._person) {
       this.runEnhance(this._person);
       return;
     }
 
-    // 「我认不出眼前这个人」—— 必须放在找人/认人之前判断。
-    // 这类请求里没有姓名也没有需求词，走原逻辑会掉进「没找到」。
-    if (isSituational(raw)) {
+    if (/^看档案候选[。！!！]?$/.test(raw)) {
       this.runNearby('');
+      return;
+    }
+
+    if (isSituational(raw)) {
+      this._results = [];
+      this._person = null;
+      this._fallbackLines = null;
+      this._mode = 'recall-miss';
+      this.setData({
+        state: stateOf('miss', emptyCode(),
+          ['需要一点线索', '可说姓名、城市或技能', '例如：找深圳做前端的', '也可说「给句开场白」'],
+          '轻触浏览档案')
+      });
       return;
     }
 
@@ -110,7 +137,8 @@ export default {
       this._mode = 'recall';
       this._fallbackLines = profileLines(found.person);
       this.setData({
-        state: stateOf('result', archiveCode(found.person), this._fallbackLines, '● ACCESS GRANTED')
+        state: stateOf('result', archiveCode(found.person), this._fallbackLines,
+          '系统拨号：打电话给' + found.person.name)
       });
       return;
     }
@@ -123,15 +151,41 @@ export default {
       return;
     }
 
-    // 到这一步说明既不是找人、也不是认人，很可能就是「当场认不出人」。
-    // 第四行直接给出临场入口，别让用户停在死路上。
+    // 按姓名查档失败后，仍可手动浏览档案。
     const missOut = missLines('', '');
-    missOut[3] = '认不出人？轻触镜腿看看';
+    missOut[3] = '轻触镜腿 · 浏览档案';
     this._person = null;
     this._results = [];
     this._mode = 'recall-miss';
     this.setData({
       state: stateOf('miss', emptyCode(), missOut, '● 未命中 · 可轻触')
+    });
+  },
+
+  showHelpTasks(status) {
+    this._person = null;
+    this._mode = 'help';
+    this._results = PEOPLE.filter(p => p.helpTask && p.helpTask.status === status)
+      .sort((a, b) => b.helpTask.date.localeCompare(a.helpTask.date));
+    this.showHelpTaskAt(0);
+  },
+
+  showHelpTaskAt(index) {
+    const person = this._results[index];
+    this._index = index;
+    if (!person) {
+      this.setData({ state: stateOf('miss', emptyCode(), ['没有相关帮忙记录'], '轻触返回') });
+      return;
+    }
+    const task = person.helpTask;
+    const done = task.status === 'done';
+    this.setData({
+      state: stateOf('result', codeFor(person.id), [
+        cut(person.name + (done ? ' · 已帮完' : ' · 待办'), 22),
+        cut(task.text, 22),
+        (done ? '完成 ' : '托付 ') + task.date,
+        cut(task.next, 22)
+      ], this._results.length > 1 ? '记录 ' + (index + 1) + '/' + this._results.length + ' · 轻触下一条' : '轻触返回')
     });
   },
 
@@ -144,23 +198,25 @@ export default {
     this._mode = 'find';
 
     if (!matches.length || !result.confident) {
-      const nearest = matches.length ? (matches[0].name + ' ' + matches[0].score + '分') : '';
       this._results = [];
       this._mode = '';
       this.setData({
-        state: stateOf('miss', emptyCode(), missLines(result.notice, nearest), '● 未命中')
+        state: stateOf('miss', emptyCode(),
+          ['没有可靠人选', '档案中暂无符合条件的人', '', '试试换个城市或技能'],
+          '未命中')
       });
       return;
     }
 
     const top = matches[0];
-    const lines = findLines(top, matches.slice(1));
+    const lines = findLines(top);
     if (result.notice) {
       lines[1] = '02 ' + cut(result.notice, 20);
     }
     this._fallbackLines = lines;
     this.setData({
-      state: stateOf('result', codeFor(top.id), lines, '● ACCESS GRANTED')
+      state: stateOf('result', codeFor(top.id), lines,
+        matches.length > 1 ? '人选 1/' + matches.length + ' · 轻触下一位' : '找到 1 位人选')
     });
   },
 
@@ -187,12 +243,13 @@ export default {
   },
 
   /* 当前候选用尽后，展示无需确认身份的开场白。 */
-  showBlank() {
+  showBlank(title) {
     this._mode = 'blank';
     this._person = null;
     this._fallbackLines = blankLines();
+    if (title) this._fallbackLines[0] = title;
     this.setData({
-      state: stateOf('blank', emptyCode(), this._fallbackLines, '● 都没对上 · 用这句')
+      state: stateOf('blank', emptyCode(), this._fallbackLines, '轻触返回待机')
     });
   },
 
@@ -298,6 +355,12 @@ export default {
       return;
     }
 
+    if (this._mode === 'help') {
+      if (list.length > 1) this.showHelpTaskAt((this._index + 1) % list.length);
+      else this.reset();
+      return;
+    }
+
     /* 临场候选逐个翻；最后一位之后展示开场白。 */
     if (this._mode === 'nearby') {
       const next = this._index + 1;
@@ -313,10 +376,11 @@ export default {
       const next = (this._index + 1) % list.length;
       this._index = next;
       const item = list[next];
-      const lines = findLines(item, list.slice(next + 1).concat(list.slice(0, next)));
+      const lines = findLines(item);
       this._fallbackLines = lines;
       this.setData({
-        state: stateOf('result', codeFor(item.id), lines, '● 第 ' + (next + 1) + '/' + list.length + ' 位')
+        state: stateOf('result', codeFor(item.id), lines,
+          '人选 ' + (next + 1) + '/' + list.length + ' · 轻触下一位')
       });
       return;
     }

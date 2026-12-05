@@ -11,7 +11,7 @@
        并补齐 city / skill / resource / circle 等字段以便检索。
 
 输出
-  archive.json —— 顶层 {"people": [...], "meta": {...}}，共 28 条档案。
+  archive.json —— 顶层 {"people": [...], "meta": {...}}，包含演示用虚构档案。
 
 用法
   python prepare_data.py
@@ -359,6 +359,23 @@ SYNTHETIC = [
          position="居民", skill="社区服务", tags=["邻居", "上海", "社区"], resource=["代收快递"],
          howMet="住同一层", cares="帮我收过两次快递，还送过一次饺子", note="住同一层，帮我收过两次快递",
          freqDays=30, days_ago=20),
+    dict(name="许星禾", scene="项目搭子", circle="core", city="深圳", company="虚构工作室",
+         position="前端工程师", skill="前端开发/键盘导航",
+         tags=["虚构演示", "深圳", "前端开发", "无障碍适配"], resource=["无障碍表单评审"],
+         howMet="一起做过无障碍表单", cares="最近在检查键盘导航", note="可以聊表单的键盘导航和焦点顺序",
+         freqDays=7, days_ago=4),
+    dict(name="林一帆", scene="项目搭子", circle="core", city="深圳", company="虚构工作室",
+         position="前端工程师", skill="前端开发/读屏适配",
+         tags=["虚构演示", "深圳", "前端开发", "无障碍适配"], resource=["无障碍组件评审"],
+         howMet="一起评审过组件库", cares="最近在给组件做读屏适配", note="可以请他看组件的读屏提示",
+         demoTask=dict(status="done", text="帮他补好按钮的读屏提示", date="2026-12-01", next="已发给林一帆"),
+         freqDays=14, days_ago=9),
+    dict(name="程知夏", scene="活动认识", circle="acquaint", city="成都", company="虚构工作室",
+         position="视觉设计师", skill="活动运营/视觉设计",
+         tags=["虚构演示", "成都", "设计", "海报"], resource=["活动海报版式"],
+         howMet="一起做过活动海报", cares="最近在试远距离更易阅读的版式", note="可以请她看活动海报的标题层级",
+         demoTask=dict(status="pending", text="帮她核对活动海报标题", date="2026-12-02", next="核对后把修改版发给她"),
+         freqDays=30, days_ago=12),
 ]
 
 
@@ -398,12 +415,14 @@ def build_synthetic() -> list[dict]:
             "warmth": to_warmth(s["circle"], freq, s["days_ago"]),
             "source": "synthetic",
             "openThread": open_thread,
+            **({"helpTask": s["demoTask"]} if "demoTask" in s else {}),
         })
     return out
 
 
 def validate(people: list[dict]) -> None:
-    assert len(people) == 28, f"期望 28 条，实际 {len(people)} 条"
+    expected = len(REAL_SNAPSHOT["people"]) + len(SYNTHETIC)
+    assert len(people) == expected, f"期望 {expected} 条，实际 {len(people)} 条"
     ids = [p["id"] for p in people]
     assert len(ids) == len(set(ids)), "存在重复 id"
     required = {"id", "name", "alias", "circle", "tags", "city", "company", "skill",
