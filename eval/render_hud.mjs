@@ -54,7 +54,10 @@ function run(text, taps) {
 }
 
 const scenes = [
-  { key: 'standby', label: '待机', text: '' },
+  { key: 'standby', label: '虚构演示名单', text: '' },
+  { key: 'demo-dial', label: '模拟呼叫', text: '模拟拨打林一帆' },
+  { key: 'demo-connect', label: '模拟接通', text: '模拟拨打林一帆', taps: 1 },
+  { key: 'demo-end', label: '模拟挂断', text: '模拟拨打林一帆', taps: 2 },
   { key: 'nearby', label: '临场候选', text: '看档案候选' },
   { key: 'next', label: '轻触换到第二位', text: '看档案候选', taps: 1 },
   { key: 'last', label: '最后一位候选', text: '看档案候选', taps: 4 },
@@ -159,7 +162,8 @@ ${frames.map(function (f) {
 </div>
 <script>
 const sequence = [
-  ['standby', '待机'], ['find', '找深圳做前端的'], ['find-next', '轻触换人'],
+  ['standby', '演示名单'], ['find', '找深圳做前端的'], ['find-next', '轻触换人'],
+  ['demo-dial', '模拟呼叫'], ['demo-connect', '模拟接通'], ['demo-end', '模拟挂断'],
   ['help-pending', '别人托我的事'], ['help-done', '我帮过的事'],
   ['recall', '查小静'], ['opener', '给句开场白'], ['miss', '找会开飞机的']
 ];

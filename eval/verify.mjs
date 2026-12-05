@@ -58,7 +58,8 @@ let defJson = null;
 try { defJson = JSON.parse(defRaw); } catch (e) { /* handled below */ }
 check('script def 是合法 JSON', !!defJson);
 check('schema 声明了 text 入参', !!(defJson && defJson.schema && defJson.schema.data && defJson.schema.data.properties && defJson.schema.data.properties.text));
-check('schema required 含 text', !!(defJson && defJson.schema && defJson.schema.data && (defJson.schema.data.required || []).indexOf('text') >= 0));
+check('schema 支持无文字启动', defJson.schema.data.properties.text.type === 'string' &&
+  !(defJson.schema.data.required || []).includes('text'));
 // onTap 只能挂一次：挂在 .screen 上即整屏可点；若 footer 也挂，冒泡会让一次点击执行两次
 check('onTap 只绑定一次（避免冒泡双触发）', (inkRaw.match(/bindtap="onTap"/g) || []).length === 1,
   String((inkRaw.match(/bindtap="onTap"/g) || []).length));
@@ -172,7 +173,8 @@ check('查不到人给出可见文案', s3.lines[1].length > 0, JSON.stringify(s
 
 const q4 = run('');
 const s4 = dump('空输入', q4);
-check('空输入回待机', s4.phase === 'standby');
+check('无口令启动显示完整虚构名单', s4.phase === 'standby' &&
+  ['许星禾', '林一帆', '程知夏'].every((name, i) => s4.lines[i + 1].startsWith(name)));
 
 // 翻页
 const q5 = run('找深圳做前端的人');
@@ -216,7 +218,17 @@ const z5 = run('');
 z5._lastTap = 0;
 z5.onTap();
 const zs5 = dump('待机轻触', z5);
-check('待机轻触调出临场候选', zs5.phase === 'result' && zs5.footer.indexOf('/') > 0, zs5.footer);
+check('首页轻触进入模拟通话', zs5.phase === 'demo-call' && zs5.line2 === '呼叫中…');
+const call = run('模拟拨打林一帆');
+const calling = call.data.state;
+const stages = ['已接通', '通话已结束', '林一帆'];
+const reached = stages.every(stage => {
+  call._lastTap = 0;
+  call.onTap();
+  return call.data.state.line2 === stage ||
+    (stage === '林一帆' && call.data.state.phase === 'standby');
+});
+check('指定姓名模拟拨号可接听挂断并返回', calling.line1.endsWith('林一帆') && reached);
 
 const recallMiss = run('查张三丰');
 recallMiss.onTap();
@@ -226,9 +238,7 @@ recallMiss.onKeyDown({ code: 'Enter' });
 check('轻触与紧随的按键事件只翻一次', recallMiss.data.state === firstCandidate);
 
 // 翻完所有候选 → 救场卡；再点 → 回待机
-const z6 = run('');
-z6._lastTap = 0;
-z6.onTap();
+const z6 = run('看档案候选');
 let guard = 0;
 while (z6.data.state.phase === 'result' && guard < 20) {
   z6._lastTap = 0;

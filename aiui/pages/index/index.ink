@@ -9,10 +9,9 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "用户说的一句话。找人示例：去深圳找个会前端开发的朋友。按姓名查档：查小静。浏览已有关系档案：看档案候选。通用开场白：给句开场白。帮忙记录示例：我记得有人托我改东西，但想不起是哪件 / 我上次帮林一帆做了什么。"
+          "description": "用户说的一句话。打开首页可省略。示例：演示名单、模拟拨打林一帆、找深圳做前端的、查程知夏、看档案候选、给句开场白、我记得有人托我改东西但想不起是哪件、我上次帮林一帆做了什么。"
         }
-      },
-      "required": ["text"]
+      }
     }
   }
 }
@@ -25,8 +24,7 @@ import { profileLines, findLines, missLines, archiveCode, emptyCode, codeFor, op
 import { enhanceOpener } from '../../lib/enhance.js';
 
 const ENHANCE_WORDS = ['展开', '写句话', '帮我说', '怎么说', '写一句', '生成话术'];
-const STANDBY_HINT = '轻触镜腿 · 浏览档案';
-const STANDBY_HINT_ACTION = '试说「找深圳做前端的」';
+const DEMO_PEOPLE = PEOPLE.filter(p => p.source === 'synthetic' && (p.tags || []).includes('虚构演示'));
 
 function pad2(n) { return n < 10 ? '0' + n : String(n); }
 function nowTime() { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
@@ -40,8 +38,9 @@ function containsAny(text, words) {
 
 function standby() {
   return stateOf('standby', emptyCode(),
-    ['档案眼待机', '也可说需求找人或按姓名查档', STANDBY_HINT, STANDBY_HINT_ACTION],
-    '主检索离线');
+    ['虚构演示名单 · ' + DEMO_PEOPLE.length + ' 位'].concat(
+      DEMO_PEOPLE.map(p => cut(p.name + ' · ' + p.city + ' · ' + p.skill, 22))),
+    '轻触试通话 · 可说姓名');
 }
 
 /* 官方只承诺数组 .length 绑定可用，下标访问 state.lines[0] 不在保证范围。
@@ -82,6 +81,19 @@ export default {
       this._mode = '';
       this._person = null;
       this.setData({ state: standby() });
+      return;
+    }
+
+    if (phrase === '演示名单') {
+      this.reset();
+      return;
+    }
+
+    const simulate = /^模拟(?:拨打|打电话给)(.*)$/.exec(phrase);
+    if (simulate) {
+      const person = DEMO_PEOPLE.find(p => p.name === simulate[1].trim());
+      if (person) this.showDemoCall(person, 0);
+      else this.reset();
       return;
     }
 
@@ -161,6 +173,19 @@ export default {
     this.setData({
       state: stateOf('miss', emptyCode(), missOut, '● 未命中 · 可轻触')
     });
+  },
+
+  showDemoCall(person, step) {
+    const stages = [
+      ['呼叫中…', '轻触模拟接听'],
+      ['已接通', '轻触模拟挂断'],
+      ['通话已结束', '轻触返回名单']
+    ];
+    this._demoPerson = person;
+    this._demoCallStep = step;
+    this.setData({ state: stateOf('demo-call', codeFor(person.id),
+      ['模拟通话 · ' + person.name, stages[step][0], '本地演示，不会拨出电话', stages[step][1]],
+      '模拟通话') });
   },
 
   showHelpTasks(status, name) {
@@ -346,7 +371,18 @@ export default {
     /* 待机态轻触镜腿 = 调出「最近可能遇到的人」。
        这是本应用对「见到人想不起是谁」的唯一低门槛入口：
        动作在外人看来只是扶了一下眼镜，不用掏手机、不用开口问。 */
-    if (phase === 'standby' || this._mode === 'recall-miss') {
+    if (phase === 'standby') {
+      if (DEMO_PEOPLE.length) this.showDemoCall(DEMO_PEOPLE[0], 0);
+      return;
+    }
+
+    if (phase === 'demo-call') {
+      if (this._demoCallStep < 2) this.showDemoCall(this._demoPerson, this._demoCallStep + 1);
+      else this.reset();
+      return;
+    }
+
+    if (this._mode === 'recall-miss') {
       this.runNearby('');
       return;
     }
