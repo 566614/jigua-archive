@@ -9,9 +9,10 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { pathToFileURL } from 'node:url';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const INK = path.join(ROOT, 'aiui/pages/index/index.ink');
 const OUT_DIR = path.join(ROOT, 'docs/preview');
 const OUT_HTML = path.join(OUT_DIR, 'hud-preview.html');
@@ -55,6 +56,8 @@ function run(text, taps) {
 const scenes = [
   { key: 'standby', label: '待机', text: '' },
   { key: 'nearby', label: '临场候选', text: '这人是谁' },
+  { key: 'next', label: '轻触换到第二位', text: '这人是谁', taps: 1 },
+  { key: 'last', label: '最后一位候选', text: '这人是谁', taps: 4 },
   { key: 'find', label: '找人命中', text: '去深圳找个会前端开发的朋友' },
   { key: 'recall', label: '认人命中', text: '查小静' },
   { key: 'blank', label: '都没对上', text: '这人是谁', taps: 5 },

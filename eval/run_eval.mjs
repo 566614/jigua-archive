@@ -9,9 +9,10 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { search, recall } from '../aiui/lib/retrieval.js';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const gold = JSON.parse(fs.readFileSync(path.join(ROOT, 'eval/gold.json'), 'utf8'));
 
 const rows = [];
@@ -99,8 +100,10 @@ console.log('  MRR             ' + metrics.mrr.toFixed(3));
 console.log('  负例准确率      ' + (metrics.negative_accuracy * 100).toFixed(1) + '%  (' + negOk + '/' + negatives + ')');
 console.log('  延迟 p50/p95    ' + metrics.latency_p50_ms.toFixed(3) + ' ms / ' + metrics.latency_p95_ms.toFixed(3) + ' ms');
 
-const out = path.join(ROOT, 'eval/report.json');
-fs.writeFileSync(out, JSON.stringify({ generatedAt: new Date().toISOString(), metrics: metrics, rows: rows }, null, 2), 'utf8');
-console.log('\n  明细已写入 eval/report.json');
+if (!process.argv.includes('--no-report')) {
+  const out = path.join(ROOT, 'eval/report.json');
+  fs.writeFileSync(out, JSON.stringify({ generatedAt: new Date().toISOString(), metrics: metrics, rows: rows }, null, 2), 'utf8');
+  console.log('\n  明细已写入 eval/report.json');
+}
 
 process.exit(metrics.recall_at_3 >= 0.9 && metrics.negative_accuracy >= 0.9 ? 0 : 1);

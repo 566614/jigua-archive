@@ -10,8 +10,9 @@
     "verify": "node eval/verify.mjs",
     "eval": "node eval/run_eval.mjs",
     "cross": "python eval/cross_check.py",
-    "test": "node eval/smoke.mjs && node eval/verify.mjs && node eval/run_eval.mjs && python eval/cross_check.py && node eval/check_zip.mjs",
-    "api": "python server/api.py"
+    "test": "node eval/smoke.mjs && node eval/verify.mjs && node eval/run_eval.mjs --no-report && python eval/cross_check.py --no-report && npm run package:aiui && node eval/check_zip.mjs",
+    "api": "python server/api.py",
+    "package:aiui": "python eval/package_aiui.py"
   },
   "engines": {
     "node": ">=18"

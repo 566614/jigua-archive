@@ -9,9 +9,10 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { pathToFileURL } from 'node:url';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const INK = path.join(ROOT, 'aiui/pages/index/index.ink');
 const APP = path.join(ROOT, 'aiui/app.json');
 const SIM = path.join(ROOT, 'aiui/pages/index/_sim.mjs');
@@ -206,6 +207,13 @@ z5._lastTap = 0;
 z5.onTap();
 const zs5 = dump('待机轻触', z5);
 check('待机轻触调出临场候选', zs5.phase === 'result' && zs5.footer.indexOf('/') > 0, zs5.footer);
+
+const recallMiss = run('查张三丰');
+recallMiss.onTap();
+const firstCandidate = recallMiss.data.state;
+check('查档未命中后轻触直接进入临场', firstCandidate.footer.includes('候选 1/'));
+recallMiss.onKeyDown({ code: 'Enter' });
+check('轻触与紧随的按键事件只翻一次', recallMiss.data.state === firstCandidate);
 
 // 翻完所有候选 → 救场卡；再点 → 回待机
 const z6 = run('');

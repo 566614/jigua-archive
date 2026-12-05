@@ -140,11 +140,12 @@ def main() -> int:
 
     print("  nearby 一致      %d/%d" % (len(nb_rows) - nb_bad, len(nb_rows)))
 
-    out = BASE / "eval" / "cross_check.json"
-    out.write_text(json.dumps({"total": total, "top1": same_top1, "top3": same_top3,
-                               "nearby": nb_rows, "rows": rows},
-                              ensure_ascii=False, indent=2), encoding="utf-8")
-    print("  明细已写入 eval/cross_check.json")
+    if "--no-report" not in sys.argv:
+        out = BASE / "eval" / "cross_check.json"
+        out.write_text(json.dumps({"total": total, "top1": same_top1, "top3": same_top3,
+                                   "nearby": nb_rows, "rows": rows},
+                                  ensure_ascii=False, indent=2), encoding="utf-8")
+        print("  明细已写入 eval/cross_check.json")
 
     return 0 if (bad == 0 and nb_bad == 0) else 1
 

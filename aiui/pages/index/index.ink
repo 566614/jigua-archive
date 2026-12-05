@@ -129,7 +129,7 @@ export default {
     missOut[3] = '认不出人？轻触镜腿看看';
     this._person = null;
     this._results = [];
-    this._mode = '';
+    this._mode = 'recall-miss';
     this.setData({
       state: stateOf('miss', emptyCode(), missOut, '● 未命中 · 可轻触')
     });
@@ -186,8 +186,7 @@ export default {
     this.showNearbyAt(0);
   },
 
-  /* 候选翻完一个都没对上 —— 说明这个人不在库里。
-     这时候直接回待机等于把用户丢在尴尬现场，所以给一张救场卡。 */
+  /* 当前候选用尽后，展示无需确认身份的开场白。 */
   showBlank() {
     this._mode = 'blank';
     this._person = null;
@@ -208,7 +207,8 @@ export default {
     this._fallbackLines = lines;
     this.setData({
       state: stateOf('result', archiveCode(entry.person), lines,
-        '● 第 ' + (i + 1) + '/' + items.length + ' 位 · 点一下换人')
+        '候选 ' + (i + 1) + '/' + items.length +
+          (i + 1 < items.length ? ' · 轻触下一位' : ' · 轻触看开场白'))
     });
   },
 
@@ -282,7 +282,7 @@ export default {
     /* 待机态轻触镜腿 = 调出「最近可能遇到的人」。
        这是本应用对「见到人想不起是谁」的唯一低门槛入口：
        动作在外人看来只是扶了一下眼镜，不用掏手机、不用开口问。 */
-    if (phase === 'standby') {
+    if (phase === 'standby' || this._mode === 'recall-miss') {
       this.runNearby('');
       return;
     }
@@ -298,8 +298,7 @@ export default {
       return;
     }
 
-    /* 临场候选逐个翻；翻到最后一位再点，给救场卡而不是直接回待机 ——
-       翻完都没对上，说明这个人不在库里，用户此刻正需要一句开场白。 */
+    /* 临场候选逐个翻；最后一位之后展示开场白。 */
     if (this._mode === 'nearby') {
       const next = this._index + 1;
       if (next >= list.length) {
