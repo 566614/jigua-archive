@@ -65,7 +65,7 @@ check('别名小静命中', recall('查小静').person && recall('查小静').pe
 check('本名林A命中', recall('林A').person && recall('林A').person.name === '林A');
 check('不存在的人不硬凑', recall('王二狗').found === false || recall('王二狗').score < 0.9);
 
-console.log('\n=== 全量 31 人自召回 ===');
+console.log('\n=== 全量 34 人自召回 ===');
 const people = STATS.people;
 let selfHit = 0;
 const { PEOPLE } = await import('../aiui/lib/kb.js');

@@ -4,9 +4,9 @@
     "version": "1.0",
     "generatedBy": "prepare_data.py",
     "owner": "我",
-    "total": 31,
+    "total": 34,
     "realAnonymized": 6,
-    "synthetic": 25,
+    "synthetic": 28,
     "cities": [
       "上海",
       "北京",
@@ -24,8 +24,11 @@
       "内容运营/理财顾问",
       "创业/招聘面试",
       "前端开发",
+      "前端开发/移动端适配",
+      "前端开发/组件库",
       "前端开发/读屏适配",
       "前端开发/键盘导航",
+      "前端开发/页面性能",
       "前端开发（在读）",
       "后端开发",
       "商业咨询/投融资",
@@ -1151,6 +1154,102 @@
         "date": "2026-12-02",
         "next": "核对后把修改版发给她"
       }
+    },
+    {
+      "id": "p032",
+      "name": "顾晨曦",
+      "alias": [],
+      "circle": "acquaint",
+      "categories": [
+        "项目搭子"
+      ],
+      "tags": [
+        "虚构演示",
+        "深圳",
+        "前端开发"
+      ],
+      "city": "深圳",
+      "company": "虚构工作室",
+      "position": "前端工程师",
+      "skill": "前端开发/页面性能",
+      "resource": [
+        "性能排查"
+      ],
+      "resources": [
+        "性能排查"
+      ],
+      "howMet": "一起排查过页面卡顿",
+      "cares": "最近在优化首屏加载",
+      "note": "擅长定位长任务",
+      "lastContact": "2026-11-16",
+      "freqDays": 30,
+      "warmth": 62,
+      "source": "synthetic",
+      "openThread": null
+    },
+    {
+      "id": "p033",
+      "name": "唐予安",
+      "alias": [],
+      "circle": "acquaint",
+      "categories": [
+        "项目搭子"
+      ],
+      "tags": [
+        "虚构演示",
+        "深圳",
+        "前端开发"
+      ],
+      "city": "深圳",
+      "company": "虚构工作室",
+      "position": "前端工程师",
+      "skill": "前端开发/组件库",
+      "resource": [
+        "组件库评审"
+      ],
+      "resources": [
+        "组件库评审"
+      ],
+      "howMet": "一起做过组件迁移",
+      "cares": "最近在整理组件文档",
+      "note": "熟悉组件库维护",
+      "lastContact": "2026-11-08",
+      "freqDays": 30,
+      "warmth": 62,
+      "source": "synthetic",
+      "openThread": null
+    },
+    {
+      "id": "p034",
+      "name": "沈乐宁",
+      "alias": [],
+      "circle": "acquaint",
+      "categories": [
+        "项目搭子"
+      ],
+      "tags": [
+        "虚构演示",
+        "深圳",
+        "前端开发"
+      ],
+      "city": "深圳",
+      "company": "虚构工作室",
+      "position": "前端工程师",
+      "skill": "前端开发/移动端适配",
+      "resource": [
+        "移动端样式排查"
+      ],
+      "resources": [
+        "移动端样式排查"
+      ],
+      "howMet": "一起做过移动活动页",
+      "cares": "最近在测试小屏布局",
+      "note": "擅长响应式页面",
+      "lastContact": "2026-10-29",
+      "freqDays": 30,
+      "warmth": 60,
+      "source": "synthetic",
+      "openThread": null
     }
   ]
 }

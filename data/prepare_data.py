@@ -376,6 +376,21 @@ SYNTHETIC = [
          howMet="一起做过活动海报", cares="最近在试远距离更易阅读的版式", note="可以请她看活动海报的标题层级",
          demoTask=dict(status="pending", text="帮她核对活动海报标题", date="2026-12-02", next="核对后把修改版发给她"),
          freqDays=30, days_ago=12),
+    dict(name="顾晨曦", scene="项目搭子", circle="acquaint", city="深圳", company="虚构工作室",
+         position="前端工程师", skill="前端开发/页面性能",
+         tags=["虚构演示", "深圳", "前端开发"], resource=["性能排查"],
+         howMet="一起排查过页面卡顿", cares="最近在优化首屏加载", note="擅长定位长任务",
+         freqDays=30, days_ago=16),
+    dict(name="唐予安", scene="项目搭子", circle="acquaint", city="深圳", company="虚构工作室",
+         position="前端工程师", skill="前端开发/组件库",
+         tags=["虚构演示", "深圳", "前端开发"], resource=["组件库评审"],
+         howMet="一起做过组件迁移", cares="最近在整理组件文档", note="熟悉组件库维护",
+         freqDays=30, days_ago=24),
+    dict(name="沈乐宁", scene="项目搭子", circle="acquaint", city="深圳", company="虚构工作室",
+         position="前端工程师", skill="前端开发/移动端适配",
+         tags=["虚构演示", "深圳", "前端开发"], resource=["移动端样式排查"],
+         howMet="一起做过移动活动页", cares="最近在测试小屏布局", note="擅长响应式页面",
+         freqDays=30, days_ago=34),
 ]
 
 

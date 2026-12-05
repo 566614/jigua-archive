@@ -148,16 +148,16 @@ const s1 = dump('找人·深圳前端', q1);
 check('找人进入 result 态', s1.phase === 'result');
 check('四行都不为空', s1.lines.filter(function (l) { return l; }).length >= 4, JSON.stringify(s1.lines));
 check('第一行含城市深圳', s1.lines[0].indexOf('深圳') >= 0, s1.lines[0]);
-check('首位拨号姓名与当前人选一致', s1.lines[2].endsWith(q1._results[0].name));
+check('首位人选显示模拟拨号口令', s1.line3.includes('说「打电话」模拟拨号'));
 q1.onTap();
-check('翻页后拨号姓名与第二位一致', q1.data.state.lines[2].endsWith(q1._results[1].name));
+check('翻页后仍可模拟拨号', q1.data.state.line3.includes('说「打电话」模拟拨号'));
 const lastFind = q1._results.length - 1;
 q1.showFindAt(lastFind);
 const lastFindFooter = q1.data.state.footer;
 q1._lastTap = 0;
 q1.onTap();
 check('末位提示回首位且轻触后切回', lastFindFooter.includes('轻触回首位') &&
-  q1._index === 0 && q1.data.state.lines[2].endsWith(q1._results[0].name));
+  q1._index === 0 && q1.data.state.line1.includes(q1._results[0].name));
 check('档案编号已生成', /^RF-\d{3} \/ 2026$/.test(s1.code) || s1.code.indexOf('RF-') === 0, s1.code);
 check('每行不超过 24 字', s1.lines.every(function (l) { return l.length <= 24; }), s1.lines.map(function (l) { return l.length; }).join(','));
 
@@ -178,13 +178,21 @@ check('无口令启动只显示查询提示', s4.phase === 'standby' &&
 
 // 翻页
 const q5 = run('我想找深圳做前端的');
+check('深圳前端显示五位虚构演示人选', q5._results.length === 5 &&
+  ['许星禾', '林一帆', '顾晨曦', '唐予安', '沈乐宁'].every(name => q5._results.some(item => item.name === name)));
 const before = q5.data.state.lines[0];
 q5._lastTap = 0;
 q5.onTap();
 const after = q5.data.state.lines[0];
 console.log('  翻页前: ' + before);
 console.log('  翻页后: ' + after + '  footer=' + q5.data.state.footer);
-check('点击能翻到下一位', before !== after || q5.data.state.footer.indexOf('/') > 0);
+check('轻触只换人，明确说打电话才呼叫当前人选', before !== after &&
+  q5.data.state.phase === 'result' && q5._index === 1 &&
+  q5.data.state.line1.includes(q5._results[1].name));
+const selectedName = q5._results[1].name;
+q5.handle('打电话');
+check('打电话使用当前人选', q5.data.state.phase === 'demo-call' &&
+  q5.data.state.line1.endsWith(selectedName));
 
 console.log('\n=== 4. 临场认人（不认识眼前这个人） ===');
 

@@ -9,7 +9,7 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "用户说的一句话。打开首页可省略。示例：演示名单、模拟拨打林一帆、找深圳做前端的、查程知夏、看档案候选、给句开场白、我记得有人托我改东西但想不起是哪件、我上次帮林一帆做了什么。"
+          "description": "用户说的一句话。打开首页可省略。示例：演示名单、找深圳做前端的、打电话、打电话给林一帆（以上拨号指令在档案眼内仅模拟）、查程知夏、看档案候选、给句开场白、我记得有人托我改东西但想不起是哪件、我上次帮林一帆做了什么。"
         }
       }
     }
@@ -25,6 +25,8 @@ import { enhanceOpener } from '../../lib/enhance.js';
 
 const ENHANCE_WORDS = ['展开', '写句话', '帮我说', '怎么说', '写一句', '生成话术'];
 const DEMO_PEOPLE = PEOPLE.filter(p => p.source === 'synthetic' && (p.tags || []).includes('虚构演示'));
+const DEMO_FRONTEND_IDS = new Set(DEMO_PEOPLE.filter(p =>
+  p.city === '深圳' && p.skill.startsWith('前端开发')).map(p => p.id));
 
 function pad2(n) { return n < 10 ? '0' + n : String(n); }
 function nowTime() { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
@@ -84,18 +86,24 @@ export default {
     }
 
     if (phrase === '演示名单') {
+      const names = DEMO_PEOPLE.map(p => p.name);
       this.setData({ state: stateOf('demo-list', emptyCode(),
-        ['虚构演示名单 · ' + DEMO_PEOPLE.length + ' 位'].concat(
-          DEMO_PEOPLE.map(p => cut(p.name + ' · ' + p.city + ' · ' + p.skill, 22))),
+        ['虚构演示名单 · ' + names.length + ' 位',
+          names.slice(0, 2).join(' · '), names.slice(2, 4).join(' · '), names.slice(4).join(' · ')],
         '轻触返回首页') });
       return;
     }
 
-    const simulate = /^模拟(?:拨打|打电话给)(.*)$/.exec(phrase);
+    const simulate = /^(?:模拟拨打|模拟打电话给|打电话(?:给)?)(.*)$/.exec(phrase);
     if (simulate) {
-      const person = DEMO_PEOPLE.find(p => p.name === simulate[1].trim());
+      const name = simulate[1].trim();
+      const selected = this.data.state.phase === 'result' && this._mode === 'find'
+        ? this._results[this._index] : null;
+      const person = name ? DEMO_PEOPLE.find(p => p.name === name)
+        : selected && DEMO_PEOPLE.find(p => p.id === selected.id);
       if (person) this.showDemoCall(person, 0);
-      else this.reset();
+      else this.setData({ state: stateOf('miss', emptyCode(),
+        ['请指定演示联系人', '例如：打电话给林一帆', '', ''], '轻触返回首页') });
       return;
     }
 
@@ -181,13 +189,13 @@ export default {
     const stages = [
       ['呼叫中…', '轻触模拟接听'],
       ['已接通', '轻触模拟挂断'],
-      ['通话已结束', '轻触返回名单']
+      ['通话已结束', '轻触返回首页']
     ];
     this._demoPerson = person;
     this._demoCallStep = step;
     this.setData({ state: stateOf('demo-call', codeFor(person.id),
       ['模拟通话 · ' + person.name, stages[step][0], '本地演示，不会拨出电话', stages[step][1]],
-      '模拟通话') });
+    '模拟通话') });
   },
 
   showHelpTasks(status, name) {
@@ -220,7 +228,10 @@ export default {
 
   runFind(raw) {
     const result = search(raw, { topN: 5 });
-    const matches = result.matches || [];
+    const { city, concepts } = result.extracted;
+    const matches = city === '深圳' && concepts.length === 1 && concepts[0] === '前端开发'
+      ? search(raw, { topN: PEOPLE.length }).matches.filter(item => DEMO_FRONTEND_IDS.has(item.id)).slice(0, 5)
+      : result.matches;
     this._results = matches;
     this._index = 0;
     this._person = null;
@@ -245,6 +256,7 @@ export default {
     const total = this._results.length;
     this._index = index;
     const lines = findLines(item);
+    if (DEMO_FRONTEND_IDS.has(item.id)) lines[2] = '03 说「打电话」模拟拨号';
     if (notice) lines[1] = '02 ' + cut(notice, 20);
     this._fallbackLines = lines;
     this.setData({
@@ -349,7 +361,7 @@ export default {
      这样即使宿主同时派发 tap 和 key，650ms 内的第二次也会被吞掉，不会跳两位。 */
   onKeyDown(event) {
     const code = String((event && event.code) || '');
-    if (code !== 'GlobalHook' && code !== 'Enter') return;
+    if (code !== 'GlobalHook' && code !== 'Enter' && code !== 'ArrowRight') return;
     if (event && event.preventDefault) {
       try { event.preventDefault(); } catch (error) { /* ignore */ }
     }

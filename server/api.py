@@ -70,7 +70,7 @@ CONSOLE_HTML = """<!doctype html>
 <div class="wrap">
   <div class="bar"><span>档案眼 / ARCHIVE CONSOLE</span><span id="ver">RF-000 / 2026</span></div>
   <div class="hr"></div>
-  <p class="lead">说一句话，从 31 份档案里按<b>城市 / 能力 / 关系温度</b>排出人选，并给一句能直接发出去的开口话术。跑的是眼镜端同一套检索引擎，这里只是浏览器镜像。</p>
+  <p class="lead">说一句话，从 34 份档案里按<b>城市 / 能力 / 关系温度</b>排出人选，并给一句能直接发出去的开口话术。跑的是眼镜端同一套检索引擎，这里只是浏览器镜像。</p>
   <form id="f">
     <input id="q" placeholder="去深圳找个会前端开发的朋友" autocomplete="off" autofocus>
     <button>检索</button>
