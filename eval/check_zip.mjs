@@ -23,9 +23,9 @@ if (!fs.existsSync(ZIP)) {
 const script = `
 import zipfile, pathlib, json, sys
 z = zipfile.ZipFile(sys.argv[1])
-root = pathlib.Path(sys.argv[2])
-src = {p.relative_to(root).as_posix() for p in (root / 'aiui').rglob('*') if p.is_file()}
-src.discard('aiui/pages/index/_sim.mjs')
+root = pathlib.Path(sys.argv[2]) / 'aiui'
+src = {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and '.aix' not in p.relative_to(root).parts}
+src.discard('pages/index/_sim.mjs')
 bad = []
 seen = set()
 for entry in z.infolist():

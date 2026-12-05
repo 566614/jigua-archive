@@ -8,9 +8,11 @@ ARCHIVE = ROOT / "dist" / "jigua-archive-aiui.zip"
 def main() -> None:
     ARCHIVE.parent.mkdir(exist_ok=True)
     with ZipFile(ARCHIVE, "w", ZIP_DEFLATED) as archive:
-        for source in sorted((ROOT / "aiui").rglob("*")):
-            if source.is_file() and source.relative_to(ROOT).as_posix() != "aiui/pages/index/_sim.mjs":
-                archive.write(source, source.relative_to(ROOT).as_posix())
+        project = ROOT / "aiui"
+        for source in sorted(project.rglob("*")):
+            relative = source.relative_to(project)
+            if source.is_file() and ".aix" not in relative.parts and relative.as_posix() != "pages/index/_sim.mjs":
+                archive.write(source, relative.as_posix())
     print(ARCHIVE)
 
 

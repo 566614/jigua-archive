@@ -7,3 +7,4 @@ __pycache__/
 # 验证脚本运行时的临时模块
 aiui/pages/index/_sim.mjs
 aiui/.aix/
+/.aix/

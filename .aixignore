@@ -1,0 +1,14 @@
+.git/
+.aix/
+aiui/.aix/
+aiui/pages/index/_sim.mjs
+archive/
+data/
+dist/
+docs/
+eval/
+experiments/
+kb/
+node_modules/
+research/
+server/

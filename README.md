@@ -192,7 +192,7 @@ python server/api.py
 npx --yes --package @yodaos-pkg/aix-cli aix pack ./aiui -o ./dist/jigua-archive.aix
 ```
 
-上传生成的 `dist/jigua-archive.aix`。打包输入是直接包含 `app.json` 的 `aiui/`。
+上传生成的 `dist/jigua-archive.aix`。仓库根目录和 `aiui/` 都包含可用的 `app.json`，可作为打包输入。源码 ZIP 解压后也可直接打开含 `app.json` 的目录。
 
 **走本地导入**（仓库是私有的，GitHub 导入平台读不到）：
 
