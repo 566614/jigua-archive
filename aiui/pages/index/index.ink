@@ -208,15 +208,20 @@ export default {
       return;
     }
 
-    const top = matches[0];
-    const lines = findLines(top);
-    if (result.notice) {
-      lines[1] = '02 ' + cut(result.notice, 20);
-    }
+    this.showFindAt(0, result.notice);
+  },
+
+  showFindAt(index, notice) {
+    const item = this._results[index];
+    const total = this._results.length;
+    this._index = index;
+    const lines = findLines(item);
+    if (notice) lines[1] = '02 ' + cut(notice, 20);
     this._fallbackLines = lines;
     this.setData({
-      state: stateOf('result', codeFor(top.id), lines,
-        matches.length > 1 ? '人选 1/' + matches.length + ' · 轻触下一位' : '找到 1 位人选')
+      state: stateOf('result', codeFor(item.id), lines,
+        '人选 ' + (index + 1) + '/' + total +
+          (total === 1 ? '' : index + 1 === total ? ' · 轻触回首位' : ' · 轻触下一位'))
     });
   },
 
@@ -372,16 +377,8 @@ export default {
       return;
     }
 
-    if (list.length > 1 && phase === 'result') {
-      const next = (this._index + 1) % list.length;
-      this._index = next;
-      const item = list[next];
-      const lines = findLines(item);
-      this._fallbackLines = lines;
-      this.setData({
-        state: stateOf('result', codeFor(item.id), lines,
-          '人选 ' + (next + 1) + '/' + list.length + ' · 轻触下一位')
-      });
+    if (this._mode === 'find' && list.length > 1 && phase === 'result') {
+      this.showFindAt((this._index + 1) % list.length);
       return;
     }
 

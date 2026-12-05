@@ -88,7 +88,7 @@
 | 检索延迟 p50 / p95 | **约 0.13 ms / 0.7 ms**（每次跑浮动） | 同上，端侧单线程；**准确值见 `eval/report.json`**，不在此硬编码 |
 | 负例准确率 | **100%**（3/3） | 该说「没有」时真的说了，不硬凑 |
 | 前后端排序一致性 | **30/30 + 临场候选 6/6** | `python eval/cross_check.py`，JS 与 Python 双实现逐条比对 |
-| 校验项 | **冒烟 20 项 / 页面实跑 65 项，全过** | `node eval/smoke.mjs` + `node eval/verify.mjs` |
+| 校验项 | **冒烟 20 项 / 页面实跑 66 项，全过** | `node eval/smoke.mjs` + `node eval/verify.mjs` |
 
 评测集是人工标注后**才开始跑分**，跑分结果没有回改标注。`eval/report.json` 保留逐条明细。
 
@@ -150,7 +150,7 @@ server/                 后端
 eval/                   评测
 ├── gold.json           30 条人工标注查询
 ├── run_eval.mjs        Recall / MRR / 延迟
-├── verify.mjs          结构校验 + 把 .ink 抽出来实跑页面逻辑（65 项）
+├── verify.mjs          结构校验 + 把 .ink 抽出来实跑页面逻辑（66 项）
 ├── cross_check.py      JS 与 Python 排序一致性（含临场候选）
 ├── render_hud.mjs      抽真实样式与真实页面逻辑渲染十二帧 HUD 预览
 └── smoke.mjs           冒烟测试（20 项）

@@ -150,6 +150,13 @@ check('第一行含城市深圳', s1.lines[0].indexOf('深圳') >= 0, s1.lines[0
 check('首位拨号姓名与当前人选一致', s1.lines[2].endsWith(q1._results[0].name));
 q1.onTap();
 check('翻页后拨号姓名与第二位一致', q1.data.state.lines[2].endsWith(q1._results[1].name));
+const lastFind = q1._results.length - 1;
+q1.showFindAt(lastFind);
+const lastFindFooter = q1.data.state.footer;
+q1._lastTap = 0;
+q1.onTap();
+check('末位提示回首位且轻触后切回', lastFindFooter.includes('轻触回首位') &&
+  q1._index === 0 && q1.data.state.lines[2].endsWith(q1._results[0].name));
 check('档案编号已生成', /^RF-\d{3} \/ 2026$/.test(s1.code) || s1.code.indexOf('RF-') === 0, s1.code);
 check('每行不超过 24 字', s1.lines.every(function (l) { return l.length <= 24; }), s1.lines.map(function (l) { return l.length; }).join(','));
 
