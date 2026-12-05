@@ -63,7 +63,7 @@ const scenes = [
   { key: 'recall', label: '认人命中', text: '查小静' },
   { key: 'opener', label: '直接打开场白', text: '给句开场白' },
   { key: 'help-pending', label: '别人托我的事', text: '我记得有人托我改东西，但想不起是哪件' },
-  { key: 'help-done', label: '我帮别人做过的事', text: '我帮别人做过什么事' },
+  { key: 'help-done', label: '我帮过林一帆的事', text: '我上次帮林一帆做了什么' },
   { key: 'blank', label: '都没对上', text: '看档案候选', taps: 5 },
   { key: 'miss', label: '未命中', text: '帮我找个会开飞机的' },
 ];

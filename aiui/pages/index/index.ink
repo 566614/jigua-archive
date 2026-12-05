@@ -9,7 +9,7 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "description": "用户说的一句话。找人示例：去深圳找个会前端开发的朋友。按姓名查档：查小静。浏览已有关系档案：看档案候选。通用开场白：给句开场白。帮忙记录示例：我记得有人托我改东西，但想不起是哪件 / 我帮别人做过什么事。"
+          "description": "用户说的一句话。找人示例：去深圳找个会前端开发的朋友。按姓名查档：查小静。浏览已有关系档案：看档案候选。通用开场白：给句开场白。帮忙记录示例：我记得有人托我改东西，但想不起是哪件 / 我上次帮林一帆做了什么。"
         }
       },
       "required": ["text"]
@@ -94,8 +94,9 @@ export default {
       (/(?:有人|谁|别人)(?:托|请|让我|找我)|(?:托|请)我|答应帮/.test(phrase) &&
        /想不起|想不起来|忘了|记不清|哪件|什么事/.test(phrase));
     const doneHelp = /^我帮别人做(?:过|了)什么事(?:情)?$/.test(phrase);
-    if (pendingHelp || doneHelp) {
-      this.showHelpTasks(doneHelp ? 'done' : 'pending');
+    const namedHelp = /^我(?:上次)?帮(.+?)做了什么(?:事(?:情)?)?$/.exec(phrase);
+    if (pendingHelp || doneHelp || namedHelp) {
+      this.showHelpTasks(pendingHelp ? 'pending' : 'done', namedHelp && !doneHelp ? namedHelp[1] : '');
       return;
     }
 
@@ -162,10 +163,11 @@ export default {
     });
   },
 
-  showHelpTasks(status) {
+  showHelpTasks(status, name) {
     this._person = null;
     this._mode = 'help';
-    this._results = PEOPLE.filter(p => p.helpTask && p.helpTask.status === status)
+    this._results = PEOPLE.filter(p => p.helpTask && p.helpTask.status === status &&
+      (!name || p.name === name || (p.alias || []).includes(name)))
       .sort((a, b) => b.helpTask.date.localeCompare(a.helpTask.date));
     this.showHelpTaskAt(0);
   },

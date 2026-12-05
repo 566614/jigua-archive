@@ -254,7 +254,7 @@ check('自然描述想不起的托付时显示待办和下一步',
   pendingHelp.lines[0] === '程知夏 · 待办' &&
   pendingHelp.lines[1] === '帮她核对活动海报标题' &&
   pendingHelp.lines[3] === '核对后把修改版发给她');
-check('帮过别人的事显示完成记录', run('我帮别人做过什么事').data.state.lines.join(' ').includes('林一帆 · 已帮完 帮他补好按钮的读屏提示'));
+check('帮过别人的事显示完成记录', run('我上次帮林一帆做了什么').data.state.lines.join(' ').includes('林一帆 · 已帮完 帮他补好按钮的读屏提示'));
 fs.unlinkSync(SIM);
 
 console.log('\n=== 结果 ===');
